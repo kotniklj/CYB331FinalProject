@@ -1,0 +1,9 @@
+Phase:  before
+Image:  bkimminich/juice-shop:v20.5.0
+Login query in the running container:
+    64:        models.sequelize.query(`SELECT * FROM Users WHERE email = '${req.body.email || ''}' AND password = '${security.hash(req.body.password || '')}' AND deletedAt IS NULL`, { model: user_1.Us
+
+Manual check 1: SQLi auth bypass, email = ' OR 1=1--
+    HTTP 200  -> logged in "umail":"admin@juice-sh.op"
+Manual check 2: legitimate login (demo user jim@juice-sh.op)
+    HTTP 200  -> logged in "umail":"jim@juice-sh.op"

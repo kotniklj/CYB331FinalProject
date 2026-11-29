@@ -1,0 +1,15 @@
+CYB331 — SQL injection before/after (sqlmap, /rest/user/login email)
+Generated: 2026-11-29 23:57 UTC   sqlmap 1.10.11#pip
+
+RUN      SQLi FINDING   ' OR 1=1-- LOGIN                             REAL LOGIN
+before   DETECTED       HTTP 200  -> logged in "umail":"admin@juice- HTTP 200  -> logged in "umail":"jim@juice-sh.op"
+after    not detected   HTTP 401  -> Invalid email or password.      HTTP 200  -> logged in "umail":"jim@juice-sh.op"
+
+--- sqlmap verdict (before) ---
+  (custom) POST parameter 'JSON email' is vulnerable. Do you want to keep testing the others (if any)? [y/N] N
+  [23:57:10] [INFO] the back-end DBMS is SQLite
+  back-end DBMS: SQLite
+  sqlmap identified the following injection point(s) with a total of 568 HTTP(s) requests:
+--- sqlmap verdict (after) ---
+  [23:57:31] [CRITICAL] all tested parameters do not appear to be injectable. If you suspect that there is some kind of protection mechanism involved (e.g. WAF) maybe you could try to use option '--tamper' (e.g. '--tamper=space2comment') and/or switch '--random-agent'
+  [23:57:31] [WARNING] (custom) POST parameter 'JSON email' does not seem to be injectable

@@ -2,24 +2,29 @@
 
 **Owner:** Nick
 
-## Goal
+## Status (2026-11-29): done
 
-Own the **SQL injection** class end-to-end: get sqlmap reliably detecting the
-Juice Shop login SQLi through the pipeline, harden the triage parsing for it, and
-produce the **before/after** remediation demo the rubric wants.
+| Task | Status |
+|------|--------|
+| 1. sqlmap flags `email` at `/rest/user/login` | Done. `run_sqlmap.sh` (`--ignore-code=401 --level=5 --risk=3 --dbms=sqlite`) confirms boolean-based blind SQLi on SQLite |
+| 2. Harden sqlmap triage | Done. Only confirmed-injection lines count, and a clean run reports "no finding" (checked on both runs) |
+| 3. Before/after fix | Done. `./scripts/sqli_before_after.sh`: before **DETECTED**, after **no finding** |
 
-## Tasks
+## What's on this branch
 
-1. Confirm `scanners/run_sqlmap.sh` flags the `email` param at
-   `/rest/user/login` as injectable; tune `--level`/`--risk` if needed.
-2. Harden the sqlmap signals in `triage.py` so a real hit is reliably parsed and
-   a clean run reports "no finding" (no false positives).
-3. **Before/after:** take a copy of the vulnerable login query, apply a
-   parameterized-query fix, re-run the pipeline, and capture the finding
-   clearing. Document both runs.
+| Path | What |
+|------|------|
+| `fix/sqli/login.vulnerable.js` | Juice Shop v20.5.0 `build/routes/login.js`, unmodified |
+| `fix/sqli/login.patched.js` | Same file with the parameterized query |
+| `fix/sqli/login.diff` | The fix: one line changed |
+| `fix/sqli/Dockerfile` | Patched image = stock image + patched `login.js` |
+| `scripts/sqli_before_after.sh` | One command: stock → scan → patched → scan → summary |
+| `pipeline/triage.py` | Hardened sqlmap signals |
+| `docs/SQLI_BEFORE_AFTER.md` | Writeup for the report and slides |
+| `docs/sqli-demo/` | Captured before/after output (sqlmap, findings, reports, login checks) |
 
 ## Done criteria
 
-- Pipeline reports SQL Injection **DETECTED** (CWE-89, A03) against stock Juice Shop.
-- After the fix, the same run reports no SQLi finding.
-- Short writeup of the fix in `docs/` for the report/slides.
+- [x] Pipeline reports SQL Injection **DETECTED** (CWE-89, A03) against stock Juice Shop.
+- [x] After the fix, the same run reports no SQLi finding.
+- [x] Short writeup of the fix in `docs/` for the report/slides.
