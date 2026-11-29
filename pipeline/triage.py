@@ -24,8 +24,16 @@ SEV_ORDER = {"High": 0, "Medium": 1, "Low": 2, "None": 3}
 # How to recognize a hit in each tool's raw output, + the finding metadata.
 DETECTORS = {
     "sqlmap": {
-        "signals": [r"is vulnerable", r"sqlmap identified the following injection point", r"identified the following injection",
-                    r"the back-end DBMS is"],
+        # Only sqlmap's confirmed-injection lines count. Deliberately NOT a bare
+        # "injectable" (it matches "does not seem to be injectable") and NOT
+        # "back-end DBMS" on its own (sqlmap can print that from --dbms alone).
+        "signals": [r"sqlmap identified the following injection point",
+                    r"parameter '[^']+' is vulnerable",
+                    r"resumed the following injection point"],
+        # A clean scan ends with one of these; if it does and no signal above
+        # matched, the class is reported as "no finding" (checked before/after).
+        "clean": [r"all tested parameters do not appear to be injectable",
+                  r"does not seem to be injectable"],
         "vuln": "SQL Injection", "tool": "sqlmap",
         "endpoint": "/rest/user/login (email)",
         "cwe": "CWE-89", "owasp": "A03:2021 Injection", "severity": "High",
@@ -63,7 +71,9 @@ def scan_output(tool: str, meta: dict):
                 "detected": True, "status": "detected",
                 "evidence": line[:160],
             }
-    return {**_blank(meta), "status": "no finding"}
+    clean = any(re.search(c, text, re.IGNORECASE) for c in meta.get("clean", []))
+    return {**_blank(meta), "status": "no finding",
+            "evidence": "scanner reported the target as not injectable" if clean else ""}
 
 
 def _blank(meta):
