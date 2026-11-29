@@ -1,0 +1,13 @@
+--- a/build/routes/login.js
++++ b/build/routes/login.js
+@@ -61,7 +61,9 @@
+     }
+     return (req, res, next) => {
+         verifyPreLoginChallenges(req); // vuln-code-snippet hide-line
+-        models.sequelize.query(`SELECT * FROM Users WHERE email = '${req.body.email || ''}' AND password = '${security.hash(req.body.password || '')}' AND deletedAt IS NULL`, { model: user_1.UserModel, plain: true }) // vuln-code-snippet vuln-line loginAdminChallenge loginBenderChallenge loginJimChallenge
++        // CYB331 FIX (CWE-89): parameterized query. The email and password hash are sent to
++        // SQLite as bound values (?), so a quote in the input can no longer change the SQL.
++        models.sequelize.query('SELECT * FROM Users WHERE email = ? AND password = ? AND deletedAt IS NULL', { replacements: [String(req.body.email || ''), security.hash(String(req.body.password || ''))], model: user_1.UserModel, plain: true }) // vuln-code-snippet vuln-line loginAdminChallenge loginBenderChallenge loginJimChallenge
+             .then((authenticatedUser) => {
+             const user = utils.queryResultToJson(authenticatedUser);
+             if (user.data?.id && user.data.totpSecret !== '') {
