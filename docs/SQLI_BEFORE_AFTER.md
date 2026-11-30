@@ -69,6 +69,11 @@ cp -r /mnt/cyb331/CYB331FinalProject ~/cyb331 && cd ~/cyb331   # writable copy
 #   ./scripts/sqli_before_after.sh before   or   ... after   to run one side
 ```
 
+**Live demo:** `./scripts/sqli_before_after.sh --show` opens Juice Shop's login page in the
+browser for each phase and pauses so you can type `' OR 1=1--` yourself (it gets you in as
+admin before the fix and fails after it). Press Enter to run the scan. At the end it opens
+both reports and leaves the patched Juice Shop running. Stop it with `docker rm -f juice-shop`.
+
 Needs Docker and sqlmap (`sudo apt install -y docker.io sqlmap`). Results go to
 `results/sqli-demo/{before,after}/` and `results/sqli-demo/SUMMARY.txt`. Open the two
 `report.html` files side by side for the slide.

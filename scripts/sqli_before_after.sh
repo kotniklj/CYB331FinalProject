@@ -15,6 +15,10 @@
 #   ./scripts/sqli_before_after.sh            # both runs (~3-5 min)
 #   ./scripts/sqli_before_after.sh before     # just the vulnerable run
 #   ./scripts/sqli_before_after.sh after      # just the patched run
+#   ./scripts/sqli_before_after.sh --show     # live-demo mode (combine with any of the above):
+#       opens Juice Shop in the browser for each phase and pauses so you can
+#       try  ' OR 1=1--  on the login page yourself, then press Enter to scan;
+#       at the end opens both reports and leaves the patched Juice Shop running.
 #
 # Output: results/sqli-demo/{before,after}/ + results/sqli-demo/SUMMARY.txt
 # Local target only (localhost:3000). Run from a writable copy, not /mnt.
@@ -27,7 +31,18 @@ NAME="juice-shop"
 STOCK_IMAGE="bkimminich/juice-shop:v20.5.0"   # pinned: must match fix/sqli/login.*.js
 PATCHED_IMAGE="cyb331/juice-shop-sqli-fixed"
 OUT="$ROOT/results/sqli-demo"
-MODE="${1:-both}"
+MODE="both"; SHOW=0
+for a in "$@"; do
+    case "$a" in
+        --show) SHOW=1 ;;
+        before|after|both) MODE="$a" ;;
+        *) echo "usage: $0 [before|after|both] [--show]"; exit 1 ;;
+    esac
+done
+
+open_url() {   # open a URL/file in the VM's browser without blocking or spamming the terminal
+    command -v xdg-open >/dev/null && xdg-open "$1" >/dev/null 2>&1 &
+}
 
 case "$ROOT" in /mnt/*) echo "ERROR: $ROOT is the read-only share. Copy the repo to your home first."; exit 1;; esac
 
@@ -81,9 +96,24 @@ run_phase() {   # $1 = before|after, $2 = image
         echo "    $(login "jim@juice-sh.op" "ncc-1701")"
     } | tee "$dir/manual_checks.txt"
 
+    if [ "$SHOW" = 1 ]; then
+        open_url "$BASE/#/login"
+        echo
+        if [ "$phase" = before ]; then
+            echo ">>> VULNERABLE Juice Shop is open at $BASE/#/login"
+            echo ">>> Try it: email  ' OR 1=1--   password  anything   -> you get in as admin."
+        else
+            echo ">>> PATCHED Juice Shop is open at $BASE/#/login"
+            echo ">>> Try the same  ' OR 1=1--  login -> 'Invalid email or password'."
+            echo ">>> (Reload the page first. A 'Login Admin solved' banner is just your browser cookie from the BEFORE run.)"
+        fi
+        [ -t 0 ] && read -r -p ">>> Press Enter to run the sqlmap scan... " _ || true
+    fi
+
     # The real pipeline, exactly as the team runs it: sqlmap -> triage.
     rm -rf "$ROOT/results/sqlmap" "$ROOT/results/sqlmap.txt" "$ROOT/results/findings.json" "$ROOT/results/report.html"
-    python3 "$ROOT/pipeline/run_pipeline.py" --base "$BASE" --only sqlmap | tee "$dir/pipeline_console.txt"
+    # -u = unbuffered, so the pipeline's banners print in order with sqlmap's output
+    python3 -u "$ROOT/pipeline/run_pipeline.py" --base "$BASE" --only sqlmap | tee "$dir/pipeline_console.txt"
 
     cp "$ROOT/results/sqlmap.txt"     "$dir/sqlmap.txt"
     cp "$ROOT/results/findings.json"  "$dir/findings.json"
@@ -105,7 +135,7 @@ summary() {
     local s="$OUT/SUMMARY.txt"
     {
         echo "CYB331 — SQL injection before/after (sqlmap, /rest/user/login email)"
-        echo "Generated: $(date '+%Y-%m-%d %H:%M %Z')   sqlmap $(sqlmap --version 2>/dev/null | tail -1)"
+        echo "Generated: $(date '+%Y-%m-%d %H:%M %Z')   sqlmap $(sqlmap --version 2>/dev/null | grep -m1 -E '^[0-9]')"
         echo
         printf '%-8s %-14s %-44s %s\n' "RUN" "SQLi FINDING" "' OR 1=1-- LOGIN" "REAL LOGIN"
         for p in before after; do
@@ -134,8 +164,13 @@ case "$MODE" in
     *) echo "usage: $0 [before|after|both]"; exit 1 ;;
 esac
 
-$DOCKER rm -f "$NAME" >/dev/null 2>&1 || true
+[ "$SHOW" = 1 ] || $DOCKER rm -f "$NAME" >/dev/null 2>&1 || true
 banner "Result"
 summary
 echo
 echo "Reports: $OUT/before/report.html  vs  $OUT/after/report.html"
+if [ "$SHOW" = 1 ]; then
+    for p in before after; do [ -f "$OUT/$p/report.html" ] && open_url "$OUT/$p/report.html"; done
+    echo "Juice Shop ($( [ "$MODE" = before ] && echo vulnerable || echo patched )) is still running at $BASE."
+    echo "Stop it with:  $DOCKER rm -f $NAME"
+fi

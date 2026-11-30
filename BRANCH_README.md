@@ -18,7 +18,7 @@
 | `fix/sqli/login.patched.js` | Same file with the parameterized query |
 | `fix/sqli/login.diff` | The fix: one line changed |
 | `fix/sqli/Dockerfile` | Patched image = stock image + patched `login.js` |
-| `scripts/sqli_before_after.sh` | One command: stock → scan → patched → scan → summary |
+| `scripts/sqli_before_after.sh` | One command: stock → scan → patched → scan → summary (`--show` for the live demo) |
 | `pipeline/triage.py` | Hardened sqlmap signals |
 | `docs/SQLI_BEFORE_AFTER.md` | Writeup for the report and slides |
 | `docs/sqli-demo/` | Captured before/after output (sqlmap, findings, reports, login checks) |
