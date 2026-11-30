@@ -269,8 +269,9 @@ TOOLS = {
     "fuxploider": {
         "label": "fuxploider", "parser": parse_fuxploider,
         "endpoint": "/file-upload", "param": "file",
-        "legacy": ("file_upload", [r"found valid", r"successfully uploaded",
-                                   r"accepted extension", r"valid extension"]),
+        # Not "valid extension": fuxploider prints "Starting detection of valid
+        # extensions" on every run, including ones that crash straight after.
+        "legacy": ("file_upload", [r"successfully uploaded", r"accepted extension"]),
     },
 }
 

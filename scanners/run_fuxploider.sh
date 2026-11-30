@@ -45,4 +45,9 @@ echo "[fuxploider] probing upload at $URL (field: file)"
     --not-regex "Error|error|not allowed|blocked" -n 30 -T 4 ) \
     2>&1 | sed 's/\x1b\[[0-9;]*m//g' | tee "$OUT/fuxploider.txt" || true
 
+if grep -q "a bytes-like object is required" "$OUT/fuxploider.txt"; then
+    echo "[fuxploider] ERROR: fuxploider crashed on every upload: its 'requests' library is too new."
+    echo "            Fix: $PY -m pip install \"requests<2.33\"   then re-run."
+    exit 1
+fi
 echo "[fuxploider] raw output -> results/fuxploider.txt"
