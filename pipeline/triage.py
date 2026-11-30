@@ -44,7 +44,7 @@ import json
 import re
 from datetime import datetime
 from pathlib import Path
-from urllib.parse import parse_qsl, urlsplit
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "results"
@@ -80,8 +80,8 @@ SEVERITY_RANK = {"Critical": 0, "High": 1, "Medium": 2, "Low": 3, "Info": 4}
 
 # How sure we are that a hit is real:
 #   confirmed - the tool exploited / verified it (sqlmap injection point,
-#               Dalfox [V], fuxploider code execution)
-#   likely    - strong signal but not verified (Dalfox [R], dangerous
+#               Playwright saw the payload's JS run, fuxploider code execution)
+#   likely    - strong signal but not verified (payload rendered as HTML, dangerous
 #               extension accepted)
 #   possible  - weak signal (benign extension accepted, or only the loose
 #               fallback string signals matched)
@@ -192,51 +192,20 @@ def parse_sqlmap(text, cfg):
     return hits
 
 
-XSS_MARKERS = re.compile(r"[<>\"']|alert|prompt|confirm|onerror|onload|javascript:", re.I)
-
-
-def _xss_location(url, default_param):
-    """Work out which query parameter carried the payload in a Dalfox PoC URL.
-    Handles SPA URLs where the query string sits inside the #fragment."""
-    parts = urlsplit(url)
-    query = parts.query
-    if parts.fragment.startswith("/") and "?" in parts.fragment:
-        query = parts.fragment.split("?", 1)[1]
-    params = parse_qsl(query, keep_blank_values=True)
-    for name, value in params:
-        if XSS_MARKERS.search(value):
-            return name
-    if len(params) == 1:
-        return params[0][0]
-    return default_param
-
-
-def parse_dalfox(text, cfg):
-    hits = []
-    target = _first(r"Target\s+(https?://\S+)", text)
-
-    # [POC][V][GET][inHTML-none(1)-URL] http://localhost:3000/...?q=<payload>
-    #   V = verified in a headless browser, R = payload reflected,
-    #   G = grep/pattern match (usually NOT an XSS, e.g. an SQL error string)
-    poc_re = re.compile(r"\[POC\]\[([A-Z])\]\[([A-Z]+)\]\[([^\]]*)\]\s+(\S+)")
-    for m in poc_re.finditer(text):
-        kind, method, where, url = m.groups()
-        if kind == "G":
-            continue
-        target = target or url
-        hits.append(make_hit(
-            cfg["label"], "xss", url, _xss_location(url, cfg["param"]),
-            f"[{kind}][{method}][{where}] {url}",
-            "confirmed" if kind == "V" else "likely",
-            "verified in browser" if kind == "V" else "payload reflected"))
-
-    # [V] Triggered XSS Payload (found DOM Object): q=<svg/onload=alert(1)>
-    for m in re.finditer(r"\[V\]\s+Triggered XSS Payload[^:]*:\s*([^=\s]+)=(.*)$",
-                         text, re.M):
-        hits.append(make_hit(cfg["label"], "xss", target or cfg["endpoint"],
-                             m.group(1), m.group(0).strip(), "confirmed",
-                             "verified in browser"))
-    return hits
+def parse_playwright(text, cfg):
+    """scanners/run_playwright.py output: a headless browser loads the search
+    page with a payload carrying a unique marker. 'JavaScript execution
+    verified: True' means the payload's alert(marker) actually fired."""
+    url = _first(r"\[\*\] Testing\s+(\S+)", text) or cfg["endpoint"]
+    if re.search(r"JavaScript execution verified:\s*True", text):
+        return [make_hit(cfg["label"], "xss", cfg["endpoint"], cfg["param"],
+                         f"payload's JavaScript ran in a headless browser — {url}",
+                         "confirmed", "verified in browser")]
+    if re.search(r"HTML interpreted:\s*True", text):
+        return [make_hit(cfg["label"], "xss", cfg["endpoint"], cfg["param"],
+                         f"payload rendered as HTML (no JS seen) — {url}",
+                         "likely", "rendered as HTML")]
+    return []
 
 
 DANGEROUS_EXT = {
@@ -286,10 +255,10 @@ TOOLS = {
         "legacy": ("sqli", [r"parameter '[^']+' is vulnerable",
                             r"identified the following injection"]),
     },
-    "dalfox": {
-        "label": "Dalfox", "parser": parse_dalfox,
-        "endpoint": "/rest/products/search", "param": "q",
-        "legacy": ("xss", [r"\[POC\]\[[RV]\]", r"triggered", r"\bVULN\b", r"Found.*XSS"]),
+    "playwright": {
+        "label": "Playwright", "parser": parse_playwright,
+        "endpoint": "/#/search", "param": "q",
+        "legacy": ("xss", [r"Matching JavaScript dialog observed"]),
     },
     "fuxploider": {
         "label": "fuxploider", "parser": parse_fuxploider,

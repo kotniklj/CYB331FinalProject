@@ -2,7 +2,7 @@
 """
 run_pipeline.py — scan -> triage for local OWASP Juice Shop (Track B).
 
-Runs the three scanners (sqlmap, Dalfox, fuxploider) against a LOCAL Juice Shop
+Runs the three scanners (sqlmap, Playwright, fuxploider) against a LOCAL Juice Shop
 instance, saves their raw output under results/, then runs the triage step to
 produce a ranked findings report.
 
@@ -17,7 +17,7 @@ Usage:
     python3 pipeline/run_pipeline.py                         # http://localhost:3000
     python3 pipeline/run_pipeline.py --base http://127.0.0.1:3000
     python3 pipeline/run_pipeline.py --only sqlmap           # dev: one scanner
-    python3 pipeline/run_pipeline.py --only sqlmap dalfox    # dev: several
+    python3 pipeline/run_pipeline.py --only sqlmap playwright # dev: several
     python3 pipeline/run_pipeline.py --skip fuxploider       # dev: all but one
     python3 pipeline/run_pipeline.py --triage-only           # dev: re-triage existing results
     python3 pipeline/run_pipeline.py --dry-run               # show what would run, run nothing
@@ -59,7 +59,7 @@ DEFAULT_TIMEOUT = 20 * 60     # seconds per scanner
 # Order here is the order they run in.
 SCANNERS = {
     "sqlmap":     {"script": "run_sqlmap.sh",     "output": "sqlmap.txt"},
-    "dalfox":     {"script": "run_dalfox.sh",     "output": "dalfox.txt"},
+    "playwright": {"script": "run_playwright.sh", "output": "playwright.txt"},
     "fuxploider": {"script": "run_fuxploider.sh", "output": "fuxploider.txt"},
 }
 
@@ -258,7 +258,7 @@ class ScannerInterrupted(Exception):
 # --------------------------------------------------------------------------
 def parse_args():
     ap = argparse.ArgumentParser(
-        description="Scan a LOCAL Juice Shop with sqlmap/Dalfox/fuxploider, then triage.")
+        description="Scan a LOCAL Juice Shop with sqlmap/Playwright/fuxploider, then triage.")
     ap.add_argument("--base", default="http://localhost:3000",
                     help="local Juice Shop base URL (default: %(default)s)")
     ap.add_argument("--upload", default=None,
@@ -314,7 +314,7 @@ def main():
 
     selected = [n for n in SCANNERS
                 if (not args.only or n in args.only) and (not args.skip or n not in args.skip)]
-    targets = {"sqlmap": base, "dalfox": base, "fuxploider": upload}
+    targets = {"sqlmap": base, "playwright": base, "fuxploider": upload}
     if args.upload and "fuxploider" not in selected:
         print("[pipeline] note: --upload is ignored because fuxploider isn't selected")
 

@@ -4,5 +4,5 @@
 # External tools (install via each tool's own instructions, not pip here):
 #   - docker            (to run OWASP Juice Shop)
 #   - sqlmap            SQL injection
-#   - dalfox            XSS   (Go: `go install github.com/hahwul/dalfox/v2@latest`)
+#   - playwright        XSS verification (pip install playwright && python3 -m playwright install chromium)
 #   - fuxploider        file upload (git clone + pip install -r its requirements)

@@ -3,12 +3,12 @@
 # lab_up.sh — one-command launcher for the CYB331 Juice Shop pipeline (run inside the VM).
 #
 # Opens two terminal windows — Juice Shop and Pipeline — starts a LOCAL Juice
-# Shop container, runs sqlmap / Dalfox / fuxploider against it, triages the
+# Shop container, runs sqlmap / Playwright (XSS) / fuxploider against it, triages the
 # output, and opens Juice Shop + the findings report in the browser.
 # Run from a WRITABLE copy in your home (not the read-only /mnt share).
 #
 #   ./scripts/lab_up.sh                  # full run: all three scanners
-#   ./scripts/lab_up.sh --only sqlmap    # just one scanner (sqlmap | dalfox | fuxploider)
+#   ./scripts/lab_up.sh --only sqlmap    # just one scanner (sqlmap | playwright | fuxploider)
 #   ./scripts/lab_up.sh --stop           # stop + remove the Juice Shop container
 #
 # If your user isn't in the docker group yet you'll be asked for your sudo
@@ -31,8 +31,8 @@ fi
 
 ONLY=""
 if [ "${1:-}" = "--only" ]; then
-  case "${2:-}" in sqlmap|dalfox|fuxploider) ONLY="--only $2";;
-    *) echo "ERROR: --only takes sqlmap, dalfox or fuxploider"; exit 1;; esac
+  case "${2:-}" in sqlmap|playwright|fuxploider) ONLY="--only $2";;
+    *) echo "ERROR: --only takes sqlmap, playwright or fuxploider"; exit 1;; esac
 fi
 
 # ---- preflight -------------------------------------------------------------
@@ -45,7 +45,7 @@ command -v docker >/dev/null || { echo "ERROR: docker not installed (sudo apt in
 
 missing=()
 command -v sqlmap >/dev/null || missing+=("sqlmap")
-command -v dalfox >/dev/null || missing+=("dalfox")
+python3 -c "import playwright" >/dev/null 2>&1 || missing+=("playwright (pip install playwright)")
 { [ -n "${FUXPLOIDER:-}" ] && [ -f "$FUXPLOIDER" ]; } || command -v fuxploider >/dev/null || missing+=("fuxploider (set FUXPLOIDER)")
 [ ${#missing[@]} -eq 0 ] || echo "WARNING: not installed, will be skipped: ${missing[*]}"
 
