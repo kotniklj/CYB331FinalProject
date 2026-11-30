@@ -22,7 +22,9 @@ fi
 
 command -v docker >/dev/null || { echo "ERROR: docker not installed. Install Docker, then re-run."; exit 1; }
 
-if docker ps --format '{{.Names}}' | grep -q "^${NAME}$"; then
+# Reuse a running container only if it is the stock (vulnerable) image. The SQLi
+# before/after demo can leave its patched image running under the same name.
+if [ "$(docker ps --filter "name=^${NAME}$" --format '{{.Image}}')" = "$IMAGE" ]; then
     echo "Juice Shop already running at http://localhost:${PORT}"
     exit 0
 fi

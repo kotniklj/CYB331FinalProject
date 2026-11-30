@@ -59,7 +59,7 @@ echo "Target:  $BASE (local only)"
 # ---- launch ----------------------------------------------------------------
 # Window 1: start Juice Shop, then follow its logs so you can watch the scans land.
 T1="cd \"$PROJ\"; D='$DOCKER'; \
-  if ! \$D ps --format '{{.Names}}' | grep -q '^juice-shop\$'; then \
+  if [ \"\$(\$D ps --filter name=^juice-shop\$ --format '{{.Image}}')\" != bkimminich/juice-shop ]; then \
     \$D rm -f juice-shop >/dev/null 2>&1; \
     echo 'Starting Juice Shop (first run downloads the image)...'; \
     \$D run -d --name juice-shop -p 3000:3000 bkimminich/juice-shop >/dev/null; \
