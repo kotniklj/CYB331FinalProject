@@ -1,35 +1,103 @@
-[
-  {
-    "vuln": "SQL Injection",
-    "tool": "sqlmap",
-    "endpoint": "/rest/user/login (email)",
-    "cwe": "CWE-89",
-    "owasp": "A03:2021 Injection",
-    "severity": "High",
-    "detected": true,
-    "status": "detected",
-    "evidence": "sqlmap identified the following injection point(s) with a total of 568 HTTP(s) requests:"
+{
+  "summary": {
+    "generated": "2026-11-30T01:31:01",
+    "raw_hits": 3,
+    "unique_findings": 1,
+    "classes_detected": 1,
+    "classes_total": 3,
+    "tools_run": 1,
+    "tools_total": 3
   },
-  {
-    "vuln": "Cross-Site Scripting",
-    "tool": "Dalfox",
-    "endpoint": "/rest/products/search (q)",
-    "cwe": "CWE-79",
-    "owasp": "A03:2021 Injection",
-    "severity": "None",
-    "detected": false,
-    "evidence": "",
-    "status": "not run"
-  },
-  {
-    "vuln": "Unrestricted File Upload",
-    "tool": "fuxploider",
-    "endpoint": "/file-upload",
-    "cwe": "CWE-434",
-    "owasp": "A04:2021 Insecure Design",
-    "severity": "None",
-    "detected": false,
-    "evidence": "",
-    "status": "not run"
-  }
-]
+  "findings": [
+    {
+      "class": "sqli",
+      "vuln": "SQL Injection",
+      "cwe": "CWE-89",
+      "cwe_name": "Improper Neutralization of Special Elements used in an SQL Command",
+      "owasp": "A03:2021 Injection",
+      "severity": "High",
+      "endpoint": "/rest/user/login",
+      "param": "email",
+      "tools": [
+        "sqlmap"
+      ],
+      "techniques": [
+        "boolean-based blind"
+      ],
+      "confidence": "confirmed",
+      "hit_count": 3,
+      "evidence": [
+        "[sqlmap] (custom) POST parameter 'JSON email' injectable \u2014 boolean-based blind (DBMS: SQLite) | payload: {\"email\":\"test@test.com' OR NOT 6976=6976-- Jvcy\",\"password\":\"test\"}",
+        "[sqlmap] [01:27:15] [INFO] (custom) POST parameter 'JSON email' appears to be 'OR boolean-based blind - WHERE or HAVING clause (NOT)' injectable (with --code=401)",
+        "[sqlmap] (custom) POST parameter 'JSON email' is vulnerable. Do you want to keep testing the others (if any)? [y/N] N"
+      ],
+      "id": "F1"
+    }
+  ],
+  "not_detected": [
+    {
+      "class": "xss",
+      "vuln": "Cross-Site Scripting",
+      "cwe": "CWE-79",
+      "owasp": "A03:2021 Injection"
+    },
+    {
+      "class": "file_upload",
+      "vuln": "Unrestricted File Upload",
+      "cwe": "CWE-434",
+      "owasp": "A04:2021 Insecure Design"
+    }
+  ],
+  "tools": [
+    {
+      "tool": "sqlmap",
+      "file": "sqlmap.txt",
+      "hits": 3,
+      "method": "parser",
+      "status": "ok"
+    },
+    {
+      "tool": "Dalfox",
+      "file": "dalfox.txt",
+      "hits": 0,
+      "method": "",
+      "status": "not run"
+    },
+    {
+      "tool": "fuxploider",
+      "file": "fuxploider.txt",
+      "hits": 0,
+      "method": "",
+      "status": "not run"
+    }
+  ],
+  "raw_hits": [
+    {
+      "tool": "sqlmap",
+      "class": "sqli",
+      "endpoint": "/rest/user/login",
+      "param": "JSON email",
+      "technique": "boolean-based blind",
+      "confidence": "confirmed",
+      "evidence": "(custom) POST parameter 'JSON email' injectable \u2014 boolean-based blind (DBMS: SQLite) | payload: {\"email\":\"test@test.com' OR NOT 6976=6976-- Jvcy\",\"password\":\"test\"}"
+    },
+    {
+      "tool": "sqlmap",
+      "class": "sqli",
+      "endpoint": "/rest/user/login",
+      "param": "JSON email",
+      "technique": "",
+      "confidence": "confirmed",
+      "evidence": "[01:27:15] [INFO] (custom) POST parameter 'JSON email' appears to be 'OR boolean-based blind - WHERE or HAVING clause (NOT)' injectable (with --code=401)"
+    },
+    {
+      "tool": "sqlmap",
+      "class": "sqli",
+      "endpoint": "/rest/user/login",
+      "param": "JSON email",
+      "technique": "",
+      "confidence": "confirmed",
+      "evidence": "(custom) POST parameter 'JSON email' is vulnerable. Do you want to keep testing the others (if any)? [y/N] N"
+    }
+  ]
+}

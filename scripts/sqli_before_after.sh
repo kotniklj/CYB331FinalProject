@@ -124,9 +124,10 @@ sqli_status() {   # $1 = findings.json -> DETECTED / not detected
     python3 - "$1" <<'PY'
 import json, sys
 data = json.load(open(sys.argv[1]))
-rows = data if isinstance(data, list) else data.get("findings", [])
-hit = [r for r in rows if "sql" in str(r.get("vuln", r.get("class", ""))).lower()
-       and (r.get("detected") or r.get("status") in ("detected", "confirmed", "likely"))]
+if isinstance(data, list):   # original triage: one row per class with a "detected" flag
+    hit = [r for r in data if "sql" in str(r.get("vuln", "")).lower() and r.get("detected")]
+else:                        # current triage: {"findings": [...]} lists only what was found
+    hit = [r for r in data.get("findings", []) if r.get("class") == "sqli"]
 print("DETECTED" if hit else "not detected")
 PY
 }

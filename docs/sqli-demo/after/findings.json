@@ -1,35 +1,56 @@
-[
-  {
-    "vuln": "SQL Injection",
-    "tool": "sqlmap",
-    "endpoint": "/rest/user/login (email)",
-    "cwe": "CWE-89",
-    "owasp": "A03:2021 Injection",
-    "severity": "None",
-    "detected": false,
-    "evidence": "scanner reported the target as not injectable",
-    "status": "no finding"
+{
+  "summary": {
+    "generated": "2026-11-30T01:31:23",
+    "raw_hits": 0,
+    "unique_findings": 0,
+    "classes_detected": 0,
+    "classes_total": 3,
+    "tools_run": 1,
+    "tools_total": 3
   },
-  {
-    "vuln": "Cross-Site Scripting",
-    "tool": "Dalfox",
-    "endpoint": "/rest/products/search (q)",
-    "cwe": "CWE-79",
-    "owasp": "A03:2021 Injection",
-    "severity": "None",
-    "detected": false,
-    "evidence": "",
-    "status": "not run"
-  },
-  {
-    "vuln": "Unrestricted File Upload",
-    "tool": "fuxploider",
-    "endpoint": "/file-upload",
-    "cwe": "CWE-434",
-    "owasp": "A04:2021 Insecure Design",
-    "severity": "None",
-    "detected": false,
-    "evidence": "",
-    "status": "not run"
-  }
-]
+  "findings": [],
+  "not_detected": [
+    {
+      "class": "sqli",
+      "vuln": "SQL Injection",
+      "cwe": "CWE-89",
+      "owasp": "A03:2021 Injection"
+    },
+    {
+      "class": "xss",
+      "vuln": "Cross-Site Scripting",
+      "cwe": "CWE-79",
+      "owasp": "A03:2021 Injection"
+    },
+    {
+      "class": "file_upload",
+      "vuln": "Unrestricted File Upload",
+      "cwe": "CWE-434",
+      "owasp": "A04:2021 Insecure Design"
+    }
+  ],
+  "tools": [
+    {
+      "tool": "sqlmap",
+      "file": "sqlmap.txt",
+      "hits": 0,
+      "method": "parser",
+      "status": "no findings"
+    },
+    {
+      "tool": "Dalfox",
+      "file": "dalfox.txt",
+      "hits": 0,
+      "method": "",
+      "status": "not run"
+    },
+    {
+      "tool": "fuxploider",
+      "file": "fuxploider.txt",
+      "hits": 0,
+      "method": "",
+      "status": "not run"
+    }
+  ],
+  "raw_hits": []
+}

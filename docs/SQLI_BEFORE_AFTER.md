@@ -80,14 +80,14 @@ Needs Docker and sqlmap (`sudo apt install -y docker.io sqlmap`). Results go to
 
 ## Triage hardening (branch task 2)
 
-`pipeline/triage.py` now counts SQLi as detected only on sqlmap's confirmed lines
-(`sqlmap identified the following injection point`, `parameter '...' is vulnerable`).
-It no longer uses the looser `the back-end DBMS is` signal, which `--dbms=sqlite` can
-make appear without a confirmed injection. A clean run that ends with sqlmap's
-"not injectable" verdict is reported as **no finding** with that line as evidence.
-Checked on both captured runs. Alec's rewritten triage (branch `Alec`) also gives
-the same verdicts on these outputs (before: 1 confirmed SQLi, after: none), so the
-demo keeps working after his branch merges.
+On main, `pipeline/triage.py` is Alec's multi-parser triage. Its sqlmap parser reads
+sqlmap's injection-point summary block and its "parameter ... is vulnerable" lines, and
+it reports each technique as a **confirmed** hit, all deduplicated into one SQLi finding
+for `/rest/user/login (email)`. From Nick's branch we kept one hardening change: the
+loose fallback signal `the back-end DBMS is` is gone, because `--dbms=sqlite` can make it
+appear without any confirmed injection. A clean run, with sqlmap's "not injectable"
+verdict, gives **0 findings**. Checked on both captured runs: before has 1 confirmed SQLi
+(3 raw hits), after has none.
 
 ## Limits (be honest in the report)
 
