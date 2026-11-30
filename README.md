@@ -34,19 +34,34 @@ results/     (generated) raw tool output + findings.json + report.html
 ```bash
 # Docker (to run Juice Shop)
 docker --version
+   # ensure it has permissions 
+   sudo usermod -aG docker $USER
+curl --version
+python --version
 
 # The three scanners
 sqlmap --version
-pip3 install playwright && python3 -m playwright install chromium
+Playwright:
+    cd ~/<project_folder>
+    python3 -m venv .venv
+    source .venv/bin/activate
+    pip install playwright
+    python -m playwright install --with-deps chromium
 # fuxploider is run from a clone (requests must be < 2.33 or fuxploider crashes):
-#   git clone https://github.com/almandin/fuxploider ~/security-tools/fuxploider
-#   python3 -m venv ~/security-tools/fuxploider/.venv
-#   ~/security-tools/fuxploider/.venv/bin/pip install -r ~/security-tools/fuxploider/requirements.txt "requests<2.33"
-#   (run_fuxploider.sh finds it there; or export FUXPLOIDER=/path/to/fuxploider.py)
+git clone https://github.com/almandin/fuxploider ~/security-tools/fuxploider
+python3 -m venv ~/security-tools/fuxploider/.venv
+~/security-tools/fuxploider/.venv/bin/pip install -r ~/security-tools/fuxploider/requirements.txt "requests<2.33"
+# (run_fuxploider.sh finds it there; or export FUXPLOIDER=/path/to/fuxploider.py)
 ```
 
 If any are missing, see each tool's install page. `run_pipeline.py` skips a
 scanner that isn't installed (exit code 2) rather than failing the whole run.
+
+## Check Playwright - Ensure Venv is being Utilized
+```bash
+source ~/Final_Project_Fresh_Pull/CYB331FinalProject/.venv/bin/activate
+python3 -c "import playwright; print('venv OK', playwright.__file__)"
+```
 
 ## Run it
 
@@ -57,6 +72,8 @@ scanner that isn't installed (exit code 2) rather than failing the whole run.
 That starts Juice Shop, runs all three scanners against it, triages the output,
 and opens `results/report.html` — a table of each vulnerability class, the tool
 that found it, the CWE / OWASP mapping, severity, and detection status.
+
+If `results/report.html` does not open, use xdg-open index.html
 
 Run a single scanner while developing:
 ```bash
