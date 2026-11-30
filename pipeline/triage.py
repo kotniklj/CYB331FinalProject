@@ -281,8 +281,10 @@ TOOLS = {
     "sqlmap": {
         "label": "sqlmap", "parser": parse_sqlmap,
         "endpoint": "/rest/user/login", "param": "email",
-        "legacy": ("sqli", [r"is vulnerable", r"identified the following injection",
-                            r"the back-end DBMS is"]),
+        # No bare "back-end DBMS" signal: sqlmap can print it from --dbms alone,
+        # without a confirmed injection (checked on the patched before/after run).
+        "legacy": ("sqli", [r"parameter '[^']+' is vulnerable",
+                            r"identified the following injection"]),
     },
     "dalfox": {
         "label": "Dalfox", "parser": parse_dalfox,

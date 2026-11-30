@@ -1,0 +1,9 @@
+Phase:  after
+Image:  cyb331/juice-shop-sqli-fixed
+Login query in the running container:
+    66:        models.sequelize.query('SELECT * FROM Users WHERE email = ? AND password = ? AND deletedAt IS NULL', { replacements: [String(req.body.email || ''), security.hash(String(req.body.passwor
+
+Manual check 1: SQLi auth bypass, email = ' OR 1=1--
+    HTTP 401  -> Invalid email or password.
+Manual check 2: legitimate login (demo user jim@juice-sh.op)
+    HTTP 200  -> logged in "umail":"jim@juice-sh.op"

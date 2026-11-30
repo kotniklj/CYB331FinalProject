@@ -1,0 +1,35 @@
+[
+  {
+    "vuln": "SQL Injection",
+    "tool": "sqlmap",
+    "endpoint": "/rest/user/login (email)",
+    "cwe": "CWE-89",
+    "owasp": "A03:2021 Injection",
+    "severity": "None",
+    "detected": false,
+    "evidence": "scanner reported the target as not injectable",
+    "status": "no finding"
+  },
+  {
+    "vuln": "Cross-Site Scripting",
+    "tool": "Dalfox",
+    "endpoint": "/rest/products/search (q)",
+    "cwe": "CWE-79",
+    "owasp": "A03:2021 Injection",
+    "severity": "None",
+    "detected": false,
+    "evidence": "",
+    "status": "not run"
+  },
+  {
+    "vuln": "Unrestricted File Upload",
+    "tool": "fuxploider",
+    "endpoint": "/file-upload",
+    "cwe": "CWE-434",
+    "owasp": "A04:2021 Insecure Design",
+    "severity": "None",
+    "detected": false,
+    "evidence": "",
+    "status": "not run"
+  }
+]
