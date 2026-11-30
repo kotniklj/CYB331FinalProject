@@ -2,14 +2,19 @@
 #
 # run_fuxploider.sh — file-upload scan of local Juice Shop with fuxploider.
 #
-# fuxploider probes an upload form for which file types/extensions it wrongly
-# accepts. Juice Shop's upload endpoints (complaint upload, profile image) are
-# SPA-driven, so the exact URL/field usually needs tuning — that's Aerin's
-# branch work. This wrapper keeps the invocation in one place.
+# Juice Shop's complaint form (/#/complain) only lets you pick .pdf/.zip in the
+# browser, but that check is client-side. The real endpoint, POST /file-upload
+# (multipart field "file"), is an API with no HTML form, so fuxploider runs in
+# manual-form mode (-m --input-name file --form-action /file-upload). A 204 with
+# an empty body means the upload was accepted; an error page means rejected.
 #
-#   ./run_fuxploider.sh [upload_url]
-#   default upload URL: http://localhost:3000/file-upload
+#   ./run_fuxploider.sh [upload_url]     # default http://localhost:3000/file-upload
 #
+# fuxploider is run from a clone. It is found via $FUXPLOIDER, then
+# ~/security-tools/fuxploider/fuxploider.py, then `fuxploider` on PATH. If the
+# clone has a .venv, its python is used. Note: fuxploider breaks on
+# requests >= 2.33 ("a bytes-like object is required"), so install it with:
+#   pip install -r requirements.txt "requests<2.33"
 set -euo pipefail
 
 UPLOAD_URL="${1:-http://localhost:3000/file-upload}"
@@ -17,23 +22,27 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OUT="$ROOT/results"
 mkdir -p "$OUT"
 
-# fuxploider is usually run as a cloned repo (python3 fuxploider.py ...). Allow
-# either a PATH-installed `fuxploider` or a FUXPLOIDER env var pointing at the script.
-FUX="${FUXPLOIDER:-fuxploider}"
-if ! command -v "$FUX" >/dev/null 2>&1 && [ ! -f "$FUX" ]; then
-    echo "ERROR: fuxploider not found. Install it (git clone https://github.com/almandin/fuxploider)"
-    echo "       then set FUXPLOIDER=/path/to/fuxploider.py, or put it on PATH."
+FUX="${FUXPLOIDER:-}"
+[ -n "$FUX" ] || { [ -f "$HOME/security-tools/fuxploider/fuxploider.py" ] && FUX="$HOME/security-tools/fuxploider/fuxploider.py"; } || true
+[ -n "$FUX" ] || FUX="$(command -v fuxploider || true)"
+if [ -z "$FUX" ] || [ ! -f "$FUX" ]; then
+    echo "ERROR: fuxploider not found. git clone https://github.com/almandin/fuxploider"
+    echo "       then set FUXPLOIDER=/path/to/fuxploider.py (see the comment at the top of this script)."
     exit 2
 fi
+FUX_DIR="$(cd "$(dirname "$FUX")" && pwd)"
+PY="$FUX_DIR/.venv/bin/python3"; [ -x "$PY" ] || PY="python3"
 
-echo "[fuxploider] probing upload at $UPLOAD_URL"
-# --not-regex: text that marks a REJECTED upload (tune per target).
-if [ -f "$FUX" ]; then
-    python3 "$FUX" --url "$UPLOAD_URL" --not-regex "was blocked|not allowed|error" --skip-recon \
-        2>&1 | tee "$OUT/fuxploider.txt" || true
-else
-    "$FUX" --url "$UPLOAD_URL" --not-regex "was blocked|not allowed|error" --skip-recon \
-        2>&1 | tee "$OUT/fuxploider.txt" || true
-fi
+# fuxploider's URL validator rejects "localhost", so use the loopback IP.
+URL="${UPLOAD_URL/\/\/localhost/\/\/127.0.0.1}"
+ACTION="/${URL#*://*/}"
+
+echo "[fuxploider] probing upload at $URL (field: file)"
+# yes: answers fuxploider's "Start uploading payloads? [Y/n]" prompt.
+# -n 30: recon with the 30 most common extensions; -T 4: four threads.
+( cd "$FUX_DIR" && yes y | "$PY" -W ignore "$(basename "$FUX")" \
+    -u "$URL" -m --input-name file --form-action "$ACTION" \
+    --not-regex "Error|error|not allowed|blocked" -n 30 -T 4 ) \
+    2>&1 | sed 's/\x1b\[[0-9;]*m//g' | tee "$OUT/fuxploider.txt" || true
 
 echo "[fuxploider] raw output -> results/fuxploider.txt"

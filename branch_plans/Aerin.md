@@ -2,6 +2,11 @@
 
 **Owner:** Aerin
 
+## Status (2026-11-29): done on main
+
+fuxploider runs in manual-form mode against `POST /file-upload` (field `file`) and
+reports **Unrestricted File Upload DETECTED (CWE-434)**. See `docs/FILE_UPLOAD.md`.
+
 ## Goal
 
 Own the **file upload** class: wire fuxploider to Juice Shop's actual upload

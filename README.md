@@ -38,10 +38,11 @@ docker --version
 # The three scanners
 sqlmap --version
 pip3 install playwright && python3 -m playwright install chromium
-# fuxploider is run from a clone:
-#   git clone https://github.com/almandin/fuxploider
-#   pip3 install -r fuxploider/requirements.txt
-#   export FUXPLOIDER=$PWD/fuxploider/fuxploider.py
+# fuxploider is run from a clone (requests must be < 2.33 or fuxploider crashes):
+#   git clone https://github.com/almandin/fuxploider ~/security-tools/fuxploider
+#   python3 -m venv ~/security-tools/fuxploider/.venv
+#   ~/security-tools/fuxploider/.venv/bin/pip install -r ~/security-tools/fuxploider/requirements.txt "requests<2.33"
+#   (run_fuxploider.sh finds it there; or export FUXPLOIDER=/path/to/fuxploider.py)
 ```
 
 If any are missing, see each tool's install page. `run_pipeline.py` skips a

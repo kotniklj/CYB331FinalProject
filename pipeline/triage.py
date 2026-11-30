@@ -221,10 +221,16 @@ def parse_fuxploider(text, cfg):
     ext_patterns = [
         r"[Ee]xtension\s+'?\.?([A-Za-z0-9]+)'?\s+(?:seems|is)\s+valid",
         r"accepted extension[s]?\W+\.?([A-Za-z0-9]+)",
+        # payload phase: "Upload of 'tmpab12.php5' with mime type ... successful"
+        r"Upload of '[^']*?\.([A-Za-z0-9]+)' with mime type \S+ successful",
     ]
+    seen = set()   # one hit per accepted extension, not one per upload attempt
     for pat in ext_patterns:
         for m in re.finditer(pat, text, re.I):
-            ext = m.group(1).lower()
+            ext = re.sub(r"\d+$", "", m.group(1).lower()) or m.group(1).lower()
+            if ext in seen:
+                continue
+            seen.add(ext)
             hits.append(make_hit(
                 cfg["label"], "file_upload", endpoint, cfg["param"],
                 f"server accepted a .{ext} upload — {m.group(0).strip()}",

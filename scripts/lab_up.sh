@@ -46,7 +46,8 @@ command -v docker >/dev/null || { echo "ERROR: docker not installed (sudo apt in
 missing=()
 command -v sqlmap >/dev/null || missing+=("sqlmap")
 python3 -c "import playwright" >/dev/null 2>&1 || missing+=("playwright (pip install playwright)")
-{ [ -n "${FUXPLOIDER:-}" ] && [ -f "$FUXPLOIDER" ]; } || command -v fuxploider >/dev/null || missing+=("fuxploider (set FUXPLOIDER)")
+{ [ -n "${FUXPLOIDER:-}" ] && [ -f "$FUXPLOIDER" ]; } || [ -f "$HOME/security-tools/fuxploider/fuxploider.py" ] \
+  || command -v fuxploider >/dev/null || missing+=("fuxploider (see README)")
 [ ${#missing[@]} -eq 0 ] || echo "WARNING: not installed, will be skipped: ${missing[*]}"
 
 chmod +x "$PROJ"/scripts/*.sh "$PROJ"/scanners/*.sh "$PROJ"/target/*.sh 2>/dev/null || true

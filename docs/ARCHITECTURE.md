@@ -26,7 +26,7 @@
 | Target | `target/run_juiceshop.sh` | Start/stop the local Juice Shop container |
 | Scan — SQLi | `scanners/run_sqlmap.sh` | sqlmap against the login `email` param |
 | Scan — XSS | `scanners/run_playwright.sh` (+ `.py`) | Headless browser loads the search `q` DOM-XSS payload and confirms JS execution |
-| Scan — Upload | `scanners/run_fuxploider.sh` | fuxploider against the upload endpoint |
+| Scan — Upload | `scanners/run_fuxploider.sh` | fuxploider (manual-form mode) against `POST /file-upload`, field `file` |
 | Orchestrate | `pipeline/run_pipeline.py` | Runs scanners; **local-only** guard |
 | Triage | `pipeline/triage.py` | Findings, CWE/OWASP mapping, ranking, report |
 | One-command | `scripts/lab_up.sh` | Target → scan → triage → open report |
@@ -53,4 +53,6 @@ touched.
   server-response scanner never sees (it scanned the JSON REST API and found 0).
   Playwright replaces it and only reports XSS when a unique-marker alert fires.
   Only the search-bar DOM XSS is checked; other XSS challenges are not covered.
-- fuxploider needs the real upload form/field for Juice Shop wired in (Aerin).
+- fuxploider shows the server **accepts** dangerous file types (.php, .html, .svg, ...);
+  it cannot show code execution, because Juice Shop is Node.js and never runs them.
+  See `docs/FILE_UPLOAD.md`.
