@@ -2,8 +2,8 @@
 """
 run_pipeline.py — scan -> triage for local OWASP Juice Shop (Track B).
 
-Runs the three scanners (sqlmap, Dalfox, fuxploider) against a LOCAL Juice Shop
-instance, saves their raw output under results/, then runs the triage step to
+Runs the three scanners (sqlmap, Playwright XSS check, fuxploider) against a
+LOCAL Juice Shop instance, saves their raw output under results/, then runs the triage step to
 produce a ranked findings report.
 
 HARD GUARD: the target must be a local instance (localhost / 127.0.0.1 or an
@@ -46,11 +46,26 @@ def run(script: str, *args) -> int:
     return subprocess.run(["bash", str(path), *args]).returncode
 
 
+def run_playwright() -> int:
+    """Run the Playwright XSS verifier (a Python script, not a bash scanner).
+
+    The stale result file is removed first so triage never reports a previous
+    run's finding if this run fails. cwd=ROOT because the script writes to
+    relative results/ paths.
+    """
+    print(f"\n{'='*60}\n>>> run_playwright.py\n{'='*60}")
+    (ROOT / "results").mkdir(exist_ok=True)
+    (ROOT / "results" / "playwright.json").unlink(missing_ok=True)
+    return subprocess.run(
+        [sys.executable, str(SCANNERS / "run_playwright.py")], cwd=ROOT
+    ).returncode
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", default="http://localhost:3000", help="local Juice Shop base URL")
     ap.add_argument("--upload", default=None, help="override fuxploider upload URL")
-    ap.add_argument("--only", choices=["sqlmap", "dalfox", "fuxploider"],
+    ap.add_argument("--only", choices=["sqlmap", "playwright", "fuxploider"],
                     help="run just one scanner")
     args = ap.parse_args()
 
@@ -58,12 +73,19 @@ def main():
     (ROOT / "results").mkdir(exist_ok=True)
 
     steps = [("run_sqlmap.sh", args.base),
-             ("run_dalfox.sh", args.base),
+             ("run_playwright.py", None),
              ("run_fuxploider.sh", args.upload or f"{args.base}/file-upload")]
     if args.only:
         steps = [s for s in steps if s[0].startswith(f"run_{args.only}")]
 
     for script, arg in steps:
+        if script == "run_playwright.py":
+            rc = run_playwright()
+            if rc != 0:
+                print("[pipeline] run_playwright.py failed — is Juice Shop running, and is "
+                      "Playwright installed? (pip install playwright && "
+                      "python3 -m playwright install chromium)")
+            continue
         rc = run(script, arg)
         if rc == 2:
             print(f"[pipeline] {script} skipped — tool not installed (see README).")

@@ -2,8 +2,8 @@
 
 A non-agentic **scan → triage → report** pipeline for three vulnerability
 classes — **SQL injection, XSS, and file upload** — against a **local** OWASP
-Juice Shop instance, using the designated tools **sqlmap, Dalfox, and
-fuxploider**.
+Juice Shop instance, using **sqlmap** (SQL injection), **Playwright** (XSS, verified by real
+browser JavaScript execution) and **fuxploider** (file upload).
 
 > ⚠️ **Local target only.** Everything runs against your own Juice Shop
 > container (`localhost:3000`). The assignment forbids scanning any shared or
@@ -18,7 +18,7 @@ layer (Track A) can be added later on top of this same pipeline.
 ```
 target/     run_juiceshop.sh   start/stop the local Juice Shop container
 scanners/   run_sqlmap.sh      SQLi scan (login email param)
-            run_dalfox.sh      XSS scan (product search param)
+            run_playwright.py  XSS check (DOM XSS in search, verified in a browser)
             run_fuxploider.sh  file-upload scan
 pipeline/   run_pipeline.py    orchestrates the scanners (local-only guard)
             triage.py          parse -> dedupe -> rank -> report
@@ -37,7 +37,7 @@ docker --version
 
 # The three scanners
 sqlmap --version
-dalfox version
+pip3 install playwright && python3 -m playwright install chromium
 # fuxploider is run from a clone:
 #   git clone https://github.com/almandin/fuxploider
 #   pip3 install -r fuxploider/requirements.txt

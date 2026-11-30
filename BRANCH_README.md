@@ -1,23 +1,22 @@
-# Branch: `Liam` — Cross-Site Scripting (Dalfox)
+# Branch: `Liam` — Cross-Site Scripting (Playwright)
 
 **Owner:** Liam
 
 ## Goal
 
-Own the **XSS** class: get Dalfox to land a real hit on Juice Shop and make the
-triage parse it cleanly.
+Own the **XSS** class. Dalfox was dropped (the search XSS is DOM-based and
+invisible to a server-response scanner), so XSS is verified with Playwright:
+a headless browser loads the payload and confirms JavaScript actually runs.
 
 ## Tasks
 
-1. Identify a scanner-reachable XSS in Juice Shop (start with reflected/search;
-   note which challenges are DOM-based and out of Dalfox's reach).
-2. Tune `scanners/run_dalfox.sh` — endpoint list, parameters, and
-   `--format json` output — so a real finding is produced.
-3. Harden the Dalfox signals in `triage.py` (parse `dalfox.json` where possible,
-   not just the text log).
+1. Keep `scanners/run_playwright.py` reporting a **confirmed** DOM XSS
+   (`javascript:alert` payload with a unique marker caught by the dialog hook).
+2. Make sure `pipeline/triage.py` shows XSS as DETECTED from `playwright.json`.
+3. Write the before/after: apply a fix, re-run, finding clears.
 
 ## Done criteria
 
-- Pipeline reports Cross-Site Scripting **DETECTED** (CWE-79, A03) for at least
-  one specific Juice Shop instance.
+- Pipeline reports Cross-Site Scripting **DETECTED** (CWE-79, A03) for the
+  search-bar DOM XSS.
 - Short note in `docs/` on which XSS challenges are caught vs missed and why.
