@@ -66,7 +66,7 @@ source ~/Final_Project_Fresh_Pull/CYB331FinalProject/.venv/bin/activate
 python3 -c "import playwright; print('venv OK', playwright.__file__)"
 ```
 
-## Run it
+## Run it (Against Weak Instance)
 
 ```bash
 ./scripts/lab_up.sh
@@ -83,7 +83,7 @@ Run a single scanner while developing:
 python3 pipeline/run_pipeline.py --only sqlmap
 ```
 
-## Before/after (the rubric's key demo)
+## Before/after (Running It Against Weak and Fixed Instance)
 
 ```bash
 ./scripts/before_after.sh          # stock run, then patched run, then a summary table
@@ -102,8 +102,4 @@ own finding. `--show` opens Juice Shop and the reports in the browser for a live
 Full writeup and captured output: [`docs/BEFORE_AFTER.md`](docs/BEFORE_AFTER.md).
 For the SQLi deep dive, see [`docs/SQLI_BEFORE_AFTER.md`](docs/SQLI_BEFORE_AFTER.md).
 
-## Deliverables (per the guidelines)
 
-Presentation + live demo, source + setup instructions (this README), a 5-min
-recorded demo, and a contribution report. Keep it small and *running* — a
-simple pipeline that works end-to-end beats an ambitious one that doesn't.
