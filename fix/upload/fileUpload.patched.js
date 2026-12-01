@@ -3,6 +3,7 @@
  * Copyright (c) 2014-2026 Bjoern Kimminich & the OWASP Juice Shop contributors.
  * SPDX-License-Identifier: MIT
  */
+// TypeScript-generated helpers for ES module interop (import * / default imports).
 var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
     if (k2 === undefined) k2 = k;
     var desc = Object.getOwnPropertyDescriptor(m, k);
@@ -56,6 +57,8 @@ const challengeUtils = __importStar(require("../lib/challengeUtils"));
 const datacache_1 = require("../data/datacache");
 const utils = __importStar(require("../lib/utils"));
 const xml_1 = require("../lib/xml");
+
+// Rejects the request with 400 if no file was uploaded.
 function ensureFileIsPassed({ file }, res, next) {
     if (file != null) {
         next();
@@ -64,6 +67,9 @@ function ensureFileIsPassed({ file }, res, next) {
         return res.status(400).json({ error: 'File is not passed' });
     }
 }
+
+// Extracts zip entries into uploads/complaints/. Only checks that the resolved path is
+// somewhere under the app directory, so "../" entries can still escape (file-write challenge).
 async function extractZipBuffer(buffer) {
     const directory = await unzipper_1.default.Open.buffer(buffer);
     for (const entry of directory.files) {
@@ -75,6 +81,9 @@ async function extractZipBuffer(buffer) {
         }
     }
 }
+
+// Handles .zip uploads (extracting them if the challenge is enabled) and responds 204;
+// passes other file types on.
 async function handleZipFileUpload({ file }, res, next) {
     if (!(file?.originalname?.toLowerCase().endsWith('.zip') ?? false)) {
         next();
@@ -91,12 +100,16 @@ async function handleZipFileUpload({ file }, res, next) {
     }
     res.status(204).end();
 }
+
+// Marks the upload-size challenge solved for files over 100 kB; never blocks the request.
 function checkUploadSize({ file }, res, next) {
     if (file != null) {
         challengeUtils.solveIf(datacache_1.challenges.uploadSizeChallenge, () => { return file?.size > 100000; });
     }
     next();
 }
+
+// Checks the file extension: records the upload-type challenge, then only lets .pdf and .zip through.
 function checkFileType({ file }, res, next) {
     const fileType = file?.originalname.substr(file.originalname.lastIndexOf('.') + 1).toLowerCase();
     const allowedFileTypes = ['pdf', 'xml', 'zip', 'yml', 'yaml'];
@@ -114,6 +127,9 @@ function checkFileType({ file }, res, next) {
     }
     next();
 }
+
+// Handles .xml uploads: parses the XML (XXE challenges) and always answers with a
+// "deprecated" error (410), or 503 if parsing timed out. Passes other file types on.
 async function handleXmlUpload({ file }, res, next) {
     if (!(file?.originalname?.toLowerCase().endsWith('.xml') ?? false)) {
         next();
@@ -148,6 +164,9 @@ async function handleXmlUpload({ file }, res, next) {
         next(new Error('B2B customer complaints via file upload have been deprecated for security reasons (' + file?.originalname + ')'));
     }
 }
+
+// Handles .yml/.yaml uploads: parses the YAML in a sandbox with a 2 s timeout (YAML-bomb
+// challenge) and answers 410, or 503 on timeout/overflow. Any other file ends with 204.
 function handleYamlUpload({ file }, res, next) {
     if (!((file?.originalname?.toLowerCase().endsWith('.yml') ?? false) || (file?.originalname?.toLowerCase().endsWith('.yaml') ?? false))) {
         res.status(204).end();

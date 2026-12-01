@@ -1,4 +1,5 @@
 "use strict";
+// TypeScript-generated helpers for ES module interop (import * / default imports).
 var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
     if (k2 === undefined) k2 = k;
     var desc = Object.getOwnPropertyDescriptor(m, k);
@@ -45,8 +46,11 @@ const security = __importStar(require("../lib/insecurity"));
 const user_1 = require("../models/user");
 const models = __importStar(require("../models/index"));
 const utils = __importStar(require("../lib/utils"));
+// Builds the login route handler: checks email + password, then issues an auth token
+// (or asks for a 2FA code).
 // vuln-code-snippet start loginAdminChallenge loginBenderChallenge loginJimChallenge
 function login() {
+    // Finds or creates the user's basket, issues an auth token and sends it back with the basket id.
     function afterLogin(user, res, next) {
         verifyPostLoginChallenges(user); // vuln-code-snippet hide-line
         basket_1.BasketModel.findOrCreate({ where: { UserId: user.id } })
@@ -59,6 +63,8 @@ function login() {
             next(error);
         });
     }
+    // Route handler: looks up the user by email + password hash (email pasted straight into
+    // the SQL, so it's injectable), then replies with a 2FA prompt, a token, or 401.
     return (req, res, next) => {
         verifyPreLoginChallenges(req); // vuln-code-snippet hide-line
         models.sequelize.query(`SELECT * FROM Users WHERE email = '${req.body.email || ''}' AND password = '${security.hash(req.body.password || '')}' AND deletedAt IS NULL`, { model: user_1.UserModel, plain: true }) // vuln-code-snippet vuln-line loginAdminChallenge loginBenderChallenge loginJimChallenge
@@ -86,6 +92,7 @@ function login() {
         });
     };
     // vuln-code-snippet end loginAdminChallenge loginBenderChallenge loginJimChallenge
+    // Solves the leaked/weak-credential challenges when a known email + password pair is submitted.
     function verifyPreLoginChallenges(req) {
         challengeUtils.solveIf(datacache_1.challenges.weakPasswordChallenge, () => { return req.body.email === 'admin@' + config_1.default.get('application.domain') && req.body.password === 'admin123'; });
         challengeUtils.solveIf(datacache_1.challenges.loginSupportChallenge, () => { return req.body.email === 'support@' + config_1.default.get('application.domain') && req.body.password === 'J6aVjTgOpRs@?5l!Zkq2AYnCE@RF$P'; });
@@ -95,6 +102,8 @@ function login() {
         challengeUtils.solveIf(datacache_1.challenges.oauthUserPasswordChallenge, () => { return req.body.email === 'bjoern.kimminich@gmail.com' && req.body.password === 'bW9jLmxpYW1nQGhjaW5pbW1pay5ucmVvamI='; });
         challengeUtils.solveIf(datacache_1.challenges.exposedCredentialsChallenge, () => { return req.body.email === 'testing@' + config_1.default.get('application.domain') && req.body.password === 'IamUsedForTesting'; });
     }
+    // After a login, solves the "log in as X" challenges (admin, Jim, Bender, Chris) and the
+    // ephemeral-accountant challenge (accountant user that doesn't exist in the database).
     function verifyPostLoginChallenges(user) {
         challengeUtils.solveIf(datacache_1.challenges.loginAdminChallenge, () => { return user.id === datacache_1.users.admin.id; });
         challengeUtils.solveIf(datacache_1.challenges.loginJimChallenge, () => { return user.id === datacache_1.users.jim.id; });

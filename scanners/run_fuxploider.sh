@@ -54,7 +54,7 @@ if grep -q "a bytes-like object is required" "$OUT/fuxploider.txt"; then
 fi
 # Any other crash inside fuxploider's upload threads (bad URL, refused connection, ...)
 # shows up as tracebacks with no "valid extension" lines. Treat that as a failed scan,
-# not a clean one, or a broken run would look like "the fix cleared the finding".
+# not a clean one, or a broken run would look like "the fix cleared the finding"
 if grep -q "^Traceback" "$OUT/fuxploider.txt" && ! grep -qi "seems valid\|successful" "$OUT/fuxploider.txt"; then
     echo "[fuxploider] ERROR: fuxploider crashed during the scan (see results/fuxploider.txt):"
     grep -m1 -E "^[A-Za-z_.]+(Error|Exception|Schema)[:]" "$OUT/fuxploider.txt" | sed 's/^/            /' || true

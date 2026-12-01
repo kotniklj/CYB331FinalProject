@@ -96,19 +96,10 @@ lists the policy's types (`pdf`, `zip`), and accepting those no longer counts as
 finding. Without that change, a correctly fixed server would still show a "possible"
 upload finding just for accepting PDFs.
 
-## Pipeline bugs found while building this
 
-* **`scanners/run_fuxploider.sh` broke on macOS.** The `localhost` → `127.0.0.1`
-  rewrite used `${URL/\/\/localhost/\/\/127.0.0.1}`. bash 3.2 (macOS) keeps the
-  backslashes, so fuxploider got `http:\/\/127.0.0.1...` and every upload threw
-  `InvalidSchema`. The script now uses `sed`.
-* **That crash looked like a clean scan.** fuxploider exited 0 and triage found no hits,
-  so the pipeline said "no findings", and in an after run that reads as "fix worked". Now
-  `run_fuxploider.sh` exits 1 when the output has tracebacks and no successful upload. And
-  `before_after.sh` reports a scanner the pipeline marks FAILED as **FAILED**, never as
-  "not detected".
 
-## Limits (say these in the report)
+
+## Limits 
 
 * **One instance per class.** Each fix covers the endpoint the scanner tests: login
   (`email`), search (`q`) and `/file-upload`. Juice Shop has other SQLi/XSS/upload
