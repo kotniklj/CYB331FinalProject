@@ -228,7 +228,7 @@ def parse_fuxploider(text, cfg):
     for pat in ext_patterns:
         for m in re.finditer(pat, text, re.I):
             ext = re.sub(r"\d+$", "", m.group(1).lower()) or m.group(1).lower()
-            if ext in seen:
+            if ext in seen or ext in cfg.get("allowed_ext", ()):
                 continue
             seen.add(ext)
             hits.append(make_hit(
@@ -269,6 +269,10 @@ TOOLS = {
     "fuxploider": {
         "label": "fuxploider", "parser": parse_fuxploider,
         "endpoint": "/file-upload", "param": "file",
+        # The upload policy: the complaint form offers only .pdf and .zip, so the
+        # server accepting those is intended behaviour, not a finding. Anything
+        # else being accepted is. (Matches fix/upload's server-side allowlist.)
+        "allowed_ext": {"pdf", "zip"},
         # Not "valid extension": fuxploider prints "Starting detection of valid
         # extensions" on every run, including ones that crash straight after.
         "legacy": ("file_upload", [r"successfully uploaded", r"accepted extension"]),

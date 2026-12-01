@@ -34,8 +34,10 @@ FUX_DIR="$(cd "$(dirname "$FUX")" && pwd)"
 PY="$FUX_DIR/.venv/bin/python3"; [ -x "$PY" ] || PY="python3"
 
 # fuxploider's URL validator rejects "localhost", so use the loopback IP.
-URL="${UPLOAD_URL/\/\/localhost/\/\/127.0.0.1}"
-ACTION="/${URL#*://*/}"
+# (sed, not ${URL/\/\/localhost/...}: bash 3.2 on macOS keeps the backslashes in the
+# replacement and fuxploider then gets "http:\/\/127.0.0.1...", crashing every request.)
+URL="$(printf '%s' "$UPLOAD_URL" | sed 's#^\(https\{0,1\}://\)localhost#\1127.0.0.1#')"
+ACTION="/$(printf '%s' "$URL" | sed 's#^[a-z]*://[^/]*/##')"
 
 echo "[fuxploider] probing upload at $URL (field: file)"
 # yes: answers fuxploider's "Start uploading payloads? [Y/n]" prompt.
@@ -48,6 +50,14 @@ echo "[fuxploider] probing upload at $URL (field: file)"
 if grep -q "a bytes-like object is required" "$OUT/fuxploider.txt"; then
     echo "[fuxploider] ERROR: fuxploider crashed on every upload: its 'requests' library is too new."
     echo "            Fix: $PY -m pip install \"requests<2.33\"   then re-run."
+    exit 1
+fi
+# Any other crash inside fuxploider's upload threads (bad URL, refused connection, ...)
+# shows up as tracebacks with no "valid extension" lines. Treat that as a failed scan,
+# not a clean one, or a broken run would look like "the fix cleared the finding".
+if grep -q "^Traceback" "$OUT/fuxploider.txt" && ! grep -qi "seems valid\|successful" "$OUT/fuxploider.txt"; then
+    echo "[fuxploider] ERROR: fuxploider crashed during the scan (see results/fuxploider.txt):"
+    grep -m1 -E "^[A-Za-z_.]+(Error|Exception|Schema)[:]" "$OUT/fuxploider.txt" | sed 's/^/            /' || true
     exit 1
 fi
 echo "[fuxploider] raw output -> results/fuxploider.txt"

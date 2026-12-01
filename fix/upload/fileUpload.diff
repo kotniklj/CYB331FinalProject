@@ -1,0 +1,18 @@
+--- a/build/routes/fileUpload.js
++++ b/build/routes/fileUpload.js
+@@ -103,6 +103,15 @@
+     challengeUtils.solveIf(datacache_1.challenges.uploadTypeChallenge, () => {
+         return !fileType || !allowedFileTypes.includes(fileType);
+     });
++    // CYB331 FIX (CWE-434): enforce the allowlist on the server instead of only recording
++    // the challenge. The complaint form offers .pdf and .zip, so those are the only types
++    // accepted; anything else (.php, .html, .svg, no extension, ...) is rejected with 400
++    // and never reaches the zip/xml/yaml handlers.
++    const permittedFileTypes = ['pdf', 'zip'];
++    if (!fileType || !permittedFileTypes.includes(fileType)) {
++        res.status(400).json({ error: 'File type not allowed. Only .pdf and .zip files can be uploaded.' });
++        return;
++    }
+     next();
+ }
+ async function handleXmlUpload({ file }, res, next) {

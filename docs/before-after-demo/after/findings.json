@@ -1,0 +1,56 @@
+{
+  "summary": {
+    "generated": "2026-12-01T17:18:26",
+    "raw_hits": 0,
+    "unique_findings": 0,
+    "classes_detected": 0,
+    "classes_total": 3,
+    "tools_run": 3,
+    "tools_total": 3
+  },
+  "findings": [],
+  "not_detected": [
+    {
+      "class": "sqli",
+      "vuln": "SQL Injection",
+      "cwe": "CWE-89",
+      "owasp": "A03:2021 Injection"
+    },
+    {
+      "class": "xss",
+      "vuln": "Cross-Site Scripting",
+      "cwe": "CWE-79",
+      "owasp": "A03:2021 Injection"
+    },
+    {
+      "class": "file_upload",
+      "vuln": "Unrestricted File Upload",
+      "cwe": "CWE-434",
+      "owasp": "A04:2021 Insecure Design"
+    }
+  ],
+  "tools": [
+    {
+      "tool": "sqlmap",
+      "file": "sqlmap.txt",
+      "hits": 0,
+      "method": "parser",
+      "status": "no findings"
+    },
+    {
+      "tool": "Playwright",
+      "file": "playwright.txt",
+      "hits": 0,
+      "method": "parser",
+      "status": "no findings"
+    },
+    {
+      "tool": "fuxploider",
+      "file": "fuxploider.txt",
+      "hits": 0,
+      "method": "parser",
+      "status": "no findings"
+    }
+  ],
+  "raw_hits": []
+}

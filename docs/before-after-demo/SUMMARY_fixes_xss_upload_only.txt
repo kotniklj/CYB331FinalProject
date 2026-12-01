@@ -1,0 +1,34 @@
+CYB331 — before/after remediation (stock Juice Shop v20.5.0 vs defined fixes)
+Generated: 2026-12-01 17:21 EST
+After image: cyb331/juice-shop-fixed:xss-upload (fixes: xss upload)
+
+CLASS            CWE        TOOL        BEFORE                   AFTER                   
+SQL Injection    CWE-89     sqlmap      DETECTED (confirmed)     DETECTED (confirmed)    
+XSS              CWE-79     Playwright  DETECTED (confirmed)     not detected            
+File Upload      CWE-434    fuxploider  DETECTED (likely)        not detected            
+
+--- manual checks (before) ---
+[SQLi]   login query in the running container:
+           sequelize.query(`SELECT * FROM Users WHERE email = '${req.body.email || ''}' AND password = '${security.hash(r
+         ' OR 1=1--  login : HTTP 200 -> logged in as admin@juice-sh.op
+         real login (jim)  : HTTP 200 -> logged in as jim@juice-sh.op
+[XSS]    search term assignment in the running main.js:
+           this.searchValue=this.sanitizer.bypassSecurityTrustHtml(t)
+[Upload] server-side type check in the running fileUpload.js:
+           checkFileType() only records the challenge, then calls next()
+         upload shell.php  : HTTP 204 -> accepted
+         upload page.html  : HTTP 204 -> accepted
+         upload claim.pdf  : HTTP 204 -> accepted
+
+--- manual checks (after) ---
+[SQLi]   login query in the running container:
+           sequelize.query(`SELECT * FROM Users WHERE email = '${req.body.email || ''}' AND password = '${security.hash(r
+         ' OR 1=1--  login : HTTP 200 -> logged in as admin@juice-sh.op
+         real login (jim)  : HTTP 200 -> logged in as jim@juice-sh.op
+[XSS]    search term assignment in the running main.js:
+           this.searchValue=t
+[Upload] server-side type check in the running fileUpload.js:
+           checkFileType() rejects anything but .pdf/.zip
+         upload shell.php  : HTTP 400 -> {"error":"File type not allowed. Only .pdf and .zip files can be uploa
+         upload page.html  : HTTP 400 -> {"error":"File type not allowed. Only .pdf and .zip files can be uploa
+         upload claim.pdf  : HTTP 204 -> accepted

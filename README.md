@@ -23,7 +23,10 @@ scanners/   run_sqlmap.sh      SQLi scan (login email param)
 pipeline/   run_pipeline.py    orchestrates the scanners (local-only guard)
             triage.py          parse -> dedupe -> rank -> report
 report/     (reserved for richer reporting)
+fix/        sqli/ xss/ upload/ one defined fix per class (Dockerfile + diff)
+            (patched images: docker rmi $(docker images -q 'cyb331/*') to clean up)
 scripts/    lab_up.sh          one command: start target, scan, open report
+            before_after.sh    stock scan -> apply fixes -> rescan -> summary
 docs/       ARCHITECTURE.md, PIPELINE_WEDNESDAY.md
 branch_plans/ one file per member (Nick, Alec, Liam, Aerin)
 results/     (generated) raw tool output + findings.json + report.html
@@ -82,9 +85,22 @@ python3 pipeline/run_pipeline.py --only sqlmap
 
 ## Before/after (the rubric's key demo)
 
-1. Run the pipeline against Juice Shop as-is → it detects SQLi / XSS / upload.
-2. Apply a defined fix (e.g. parameterize the login query) to a copy.
-3. Re-run → the finding clears. Document what cleared and what didn't.
+```bash
+./scripts/before_after.sh          # stock run, then patched run, then a summary table
+```
+
+1. **Before:** the full pipeline runs against stock Juice Shop v20.5.0 and detects
+   SQLi, XSS and file upload.
+2. **Fix:** one defined fix per class, each a single-file change layered onto the same
+   image (`fix/sqli`, `fix/xss`, `fix/upload`).
+3. **After:** the same pipeline runs again and each finding clears. Manual checks
+   (bypass login, real login, `.php` vs `.pdf` upload) show the fix blocks the attack
+   and keeps normal use working.
+
+`--fixes "xss upload"` applies only some fixes, which shows each fix clears only its
+own finding. `--show` opens Juice Shop and the reports in the browser for a live demo.
+Full writeup and captured output: [`docs/BEFORE_AFTER.md`](docs/BEFORE_AFTER.md).
+For the SQLi deep dive, see [`docs/SQLI_BEFORE_AFTER.md`](docs/SQLI_BEFORE_AFTER.md).
 
 ## Deliverables (per the guidelines)
 

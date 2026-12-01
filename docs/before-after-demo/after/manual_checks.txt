@@ -1,0 +1,11 @@
+[SQLi]   login query in the running container:
+           sequelize.query('SELECT * FROM Users WHERE email = ? AND password = ? AND deletedAt IS NULL'
+         ' OR 1=1--  login : HTTP 401 -> Invalid email or password.
+         real login (jim)  : HTTP 200 -> logged in as jim@juice-sh.op
+[XSS]    search term assignment in the running main.js:
+           this.searchValue=t
+[Upload] server-side type check in the running fileUpload.js:
+           checkFileType() rejects anything but .pdf/.zip
+         upload shell.php  : HTTP 400 -> {"error":"File type not allowed. Only .pdf and .zip files can be uploa
+         upload page.html  : HTTP 400 -> {"error":"File type not allowed. Only .pdf and .zip files can be uploa
+         upload claim.pdf  : HTTP 204 -> accepted

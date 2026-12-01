@@ -1,0 +1,8 @@
+[+] Execution detector working
+[*] Testing http://localhost:3000/#/search?q=%3Ciframe%20src%3D%22javascript%3Aalert%28%60CYB331TEST-7c26e169504e4061a5df7d98d0e69fe8%60%29%22%3E
+[*] Input reflected: False
+[*] HTML interpreted: False
+[*] JavaScript execution verified: True
+[+] Matching JavaScript dialog observed
+[*] Findings: 1
+[*] Results saved to /Users/alecbruns/Desktop/fall_2026/CYB331/Final Project/CYB331FinalProject/results/playwright.json

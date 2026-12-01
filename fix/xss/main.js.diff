@@ -1,0 +1,24 @@
+Source-level change (frontend/src/app/search-result/search-result.component.ts,
+SearchResultComponent.filterTable). Juice Shop v20.5.0 ships this compiled into
+frontend/dist/frontend/main.js; fix/xss/Dockerfile applies the same edit there.
+
+--- a/frontend/src/app/search-result/search-result.component.ts
++++ b/frontend/src/app/search-result/search-result.component.ts
+@@ filterTable()
+     let queryParam: string = this.route.snapshot.queryParams.q
+     if (queryParam) {
+       queryParam = queryParam.trim()
+       this.ngZone.runOutsideAngular(() => {
+         this.io.socket().emit('verifyLocalXssChallenge', queryParam)
+       })
+       this.dataSource.filter = queryParam.toLowerCase()
+-      this.searchValue = this.sanitizer.bypassSecurityTrustHtml(queryParam)
++      // CYB331 FIX (CWE-79): no trust bypass. The template binds searchValue to
++      // [innerHTML], so Angular's sanitizer now strips <iframe>, javascript: URLs,
++      // event handlers, etc. before the search term reaches the DOM.
++      this.searchValue = queryParam
+
+Compiled bundle (what the Dockerfile's sed actually changes, one occurrence):
+
+-  this.searchValue=this.sanitizer.bypassSecurityTrustHtml(t)
++  this.searchValue=t

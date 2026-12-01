@@ -1,0 +1,536 @@
+{
+  "summary": {
+    "generated": "2026-12-01T17:18:06",
+    "raw_hits": 40,
+    "unique_findings": 3,
+    "classes_detected": 3,
+    "classes_total": 3,
+    "tools_run": 3,
+    "tools_total": 3
+  },
+  "findings": [
+    {
+      "class": "sqli",
+      "vuln": "SQL Injection",
+      "cwe": "CWE-89",
+      "cwe_name": "Improper Neutralization of Special Elements used in an SQL Command",
+      "owasp": "A03:2021 Injection",
+      "severity": "High",
+      "endpoint": "/rest/user/login",
+      "param": "email",
+      "tools": [
+        "sqlmap"
+      ],
+      "techniques": [
+        "boolean-based blind",
+        "time-based blind"
+      ],
+      "confidence": "confirmed",
+      "hit_count": 5,
+      "evidence": [
+        "[sqlmap] (custom) POST parameter 'JSON email' injectable \u2014 boolean-based blind (DBMS: SQLite) | payload: {\"email\":\"test@test.com' OR NOT 3887=3887-- gzHH\",\"password\":\"test\"}",
+        "[sqlmap] (custom) POST parameter 'JSON email' injectable \u2014 time-based blind (DBMS: SQLite) | payload: {\"email\":\"test@test.com' OR 9895=LIKE(CHAR(65,66,67,68,69,70,71),UPPER(HEX(RANDOMBLOB(500000000/2))))-- xHlc\",\"password\":\"test\"",
+        "[sqlmap] [17:17:03] [INFO] (custom) POST parameter 'JSON email' appears to be 'OR boolean-based blind - WHERE or HAVING clause (NOT)' injectable (with --code=401)",
+        "[sqlmap] [17:17:51] [INFO] (custom) POST parameter 'JSON email' appears to be 'SQLite > 2.0 OR time-based blind (heavy query)' injectable",
+        "[sqlmap] (custom) POST parameter 'JSON email' is vulnerable. Do you want to keep testing the others (if any)? [y/N] N"
+      ],
+      "id": "F1"
+    },
+    {
+      "class": "file_upload",
+      "vuln": "Unrestricted File Upload",
+      "cwe": "CWE-434",
+      "cwe_name": "Unrestricted Upload of File with Dangerous Type",
+      "owasp": "A04:2021 Insecure Design",
+      "severity": "High",
+      "endpoint": "/file-upload",
+      "param": "file",
+      "tools": [
+        "fuxploider"
+      ],
+      "techniques": [
+        ".asc accepted",
+        ".bmp accepted",
+        ".brf accepted",
+        ".doc accepted",
+        ".docx accepted",
+        ".dot accepted",
+        ".gif accepted",
+        ".htaccess accepted",
+        ".ico accepted",
+        ".jpe accepted",
+        ".jpeg accepted",
+        ".jpg accepted",
+        ".jsp accepted",
+        ".mvg accepted",
+        ".odt accepted",
+        ".php accepted",
+        ".pht accepted",
+        ".phtml accepted",
+        ".png accepted",
+        ".pot accepted",
+        ".pps accepted",
+        ".ppt accepted",
+        ".pptx accepted",
+        ".srt accepted",
+        ".svg accepted",
+        ".svgz accepted",
+        ".text accepted",
+        ".tif accepted",
+        ".tiff accepted",
+        ".txt accepted",
+        ".xlb accepted",
+        ".xls accepted",
+        ".xlsx accepted",
+        ".xlt accepted"
+      ],
+      "confidence": "likely",
+      "hit_count": 34,
+      "evidence": [
+        "[fuxploider] server accepted a .svg upload \u2014 Extension svg seems valid",
+        "[fuxploider] server accepted a .php upload \u2014 Upload of 'tmp7inxge1x.php3' with mime type application/x-httpd-php successful",
+        "[fuxploider] server accepted a .phtml upload \u2014 Upload of 'tmpap3ngs70.phtml' with mime type application/x-httpd-php successful",
+        "[fuxploider] server accepted a .pht upload \u2014 Upload of 'tmpymvuh_mb.pht' with mime type application/x-httpd-php successful",
+        "[fuxploider] server accepted a .jsp upload \u2014 Upload of 'tmpdu50srxc.jsp' with mime type None successful",
+        "[fuxploider] server accepted a .jpe upload \u2014 Extension jpe seems valid",
+        "[fuxploider] server accepted a .jpeg upload \u2014 Extension jpeg seems valid",
+        "[fuxploider] server accepted a .jpg upload \u2014 Extension jpg seems valid",
+        "[fuxploider] server accepted a .bmp upload \u2014 Extension bmp seems valid",
+        "[fuxploider] server accepted a .png upload \u2014 Extension png seems valid",
+        "[fuxploider] server accepted a .tiff upload \u2014 Extension tiff seems valid",
+        "[fuxploider] server accepted a .tif upload \u2014 Extension tif seems valid",
+        "[fuxploider] server accepted a .svgz upload \u2014 Extension svgz seems valid",
+        "[fuxploider] server accepted a .mvg upload \u2014 Extension mvg seems valid",
+        "[fuxploider] server accepted a .gif upload \u2014 Extension gif seems valid",
+        "[fuxploider] server accepted a .ico upload \u2014 Extension ico seems valid",
+        "[fuxploider] server accepted a .asc upload \u2014 Extension asc seems valid",
+        "[fuxploider] server accepted a .txt upload \u2014 Extension txt seems valid",
+        "[fuxploider] server accepted a .text upload \u2014 Extension text seems valid",
+        "[fuxploider] server accepted a .pot upload \u2014 Extension pot seems valid",
+        "[fuxploider] server accepted a .brf upload \u2014 Extension brf seems valid",
+        "[fuxploider] server accepted a .srt upload \u2014 Extension srt seems valid",
+        "[fuxploider] server accepted a .ppt upload \u2014 Extension ppt seems valid",
+        "[fuxploider] server accepted a .pps upload \u2014 Extension pps seems valid",
+        "[fuxploider] server accepted a .pptx upload \u2014 Extension pptx seems valid",
+        "[fuxploider] server accepted a .xls upload \u2014 Extension xls seems valid",
+        "[fuxploider] server accepted a .odt upload \u2014 Extension odt seems valid",
+        "[fuxploider] server accepted a .xlb upload \u2014 Extension xlb seems valid",
+        "[fuxploider] server accepted a .xlt upload \u2014 Extension xlt seems valid",
+        "[fuxploider] server accepted a .doc upload \u2014 Extension doc seems valid",
+        "[fuxploider] server accepted a .dot upload \u2014 Extension dot seems valid",
+        "[fuxploider] server accepted a .xlsx upload \u2014 Extension xlsx seems valid",
+        "[fuxploider] server accepted a .docx upload \u2014 Extension docx seems valid",
+        "[fuxploider] server accepted a .htaccess upload \u2014 Upload of '.htaccess' with mime type image/jpeg successful"
+      ],
+      "id": "F2"
+    },
+    {
+      "class": "xss",
+      "vuln": "Cross-Site Scripting",
+      "cwe": "CWE-79",
+      "cwe_name": "Improper Neutralization of Input During Web Page Generation",
+      "owasp": "A03:2021 Injection",
+      "severity": "Medium",
+      "endpoint": "/#/search",
+      "param": "q",
+      "tools": [
+        "Playwright"
+      ],
+      "techniques": [
+        "verified in browser"
+      ],
+      "confidence": "confirmed",
+      "hit_count": 1,
+      "evidence": [
+        "[Playwright] payload's JavaScript ran in a headless browser \u2014 http://localhost:3000/#/search?q=%3Ciframe%20src%3D%22javascript%3Aalert%28%60CYB331TEST-7c26e169504e4061a5df7d98d0e69fe8%60%29%22%3E"
+      ],
+      "id": "F3"
+    }
+  ],
+  "not_detected": [],
+  "tools": [
+    {
+      "tool": "sqlmap",
+      "file": "sqlmap.txt",
+      "hits": 5,
+      "method": "parser",
+      "status": "ok"
+    },
+    {
+      "tool": "Playwright",
+      "file": "playwright.txt",
+      "hits": 1,
+      "method": "parser",
+      "status": "ok"
+    },
+    {
+      "tool": "fuxploider",
+      "file": "fuxploider.txt",
+      "hits": 34,
+      "method": "parser",
+      "status": "ok"
+    }
+  ],
+  "raw_hits": [
+    {
+      "tool": "sqlmap",
+      "class": "sqli",
+      "endpoint": "/rest/user/login",
+      "param": "JSON email",
+      "technique": "boolean-based blind",
+      "confidence": "confirmed",
+      "evidence": "(custom) POST parameter 'JSON email' injectable \u2014 boolean-based blind (DBMS: SQLite) | payload: {\"email\":\"test@test.com' OR NOT 3887=3887-- gzHH\",\"password\":\"test\"}"
+    },
+    {
+      "tool": "sqlmap",
+      "class": "sqli",
+      "endpoint": "/rest/user/login",
+      "param": "JSON email",
+      "technique": "time-based blind",
+      "confidence": "confirmed",
+      "evidence": "(custom) POST parameter 'JSON email' injectable \u2014 time-based blind (DBMS: SQLite) | payload: {\"email\":\"test@test.com' OR 9895=LIKE(CHAR(65,66,67,68,69,70,71),UPPER(HEX(RANDOMBLOB(500000000/2))))-- xHlc\",\"password\":\"test\""
+    },
+    {
+      "tool": "sqlmap",
+      "class": "sqli",
+      "endpoint": "/rest/user/login",
+      "param": "JSON email",
+      "technique": "",
+      "confidence": "confirmed",
+      "evidence": "[17:17:03] [INFO] (custom) POST parameter 'JSON email' appears to be 'OR boolean-based blind - WHERE or HAVING clause (NOT)' injectable (with --code=401)"
+    },
+    {
+      "tool": "sqlmap",
+      "class": "sqli",
+      "endpoint": "/rest/user/login",
+      "param": "JSON email",
+      "technique": "",
+      "confidence": "confirmed",
+      "evidence": "[17:17:51] [INFO] (custom) POST parameter 'JSON email' appears to be 'SQLite > 2.0 OR time-based blind (heavy query)' injectable"
+    },
+    {
+      "tool": "sqlmap",
+      "class": "sqli",
+      "endpoint": "/rest/user/login",
+      "param": "JSON email",
+      "technique": "",
+      "confidence": "confirmed",
+      "evidence": "(custom) POST parameter 'JSON email' is vulnerable. Do you want to keep testing the others (if any)? [y/N] N"
+    },
+    {
+      "tool": "Playwright",
+      "class": "xss",
+      "endpoint": "/#/search",
+      "param": "q",
+      "technique": "verified in browser",
+      "confidence": "confirmed",
+      "evidence": "payload's JavaScript ran in a headless browser \u2014 http://localhost:3000/#/search?q=%3Ciframe%20src%3D%22javascript%3Aalert%28%60CYB331TEST-7c26e169504e4061a5df7d98d0e69fe8%60%29%22%3E"
+    },
+    {
+      "tool": "fuxploider",
+      "class": "file_upload",
+      "endpoint": "/file-upload",
+      "param": "file",
+      "technique": ".jpe accepted",
+      "confidence": "possible",
+      "evidence": "server accepted a .jpe upload \u2014 Extension jpe seems valid"
+    },
+    {
+      "tool": "fuxploider",
+      "class": "file_upload",
+      "endpoint": "/file-upload",
+      "param": "file",
+      "technique": ".jpeg accepted",
+      "confidence": "possible",
+      "evidence": "server accepted a .jpeg upload \u2014 Extension jpeg seems valid"
+    },
+    {
+      "tool": "fuxploider",
+      "class": "file_upload",
+      "endpoint": "/file-upload",
+      "param": "file",
+      "technique": ".jpg accepted",
+      "confidence": "possible",
+      "evidence": "server accepted a .jpg upload \u2014 Extension jpg seems valid"
+    },
+    {
+      "tool": "fuxploider",
+      "class": "file_upload",
+      "endpoint": "/file-upload",
+      "param": "file",
+      "technique": ".bmp accepted",
+      "confidence": "possible",
+      "evidence": "server accepted a .bmp upload \u2014 Extension bmp seems valid"
+    },
+    {
+      "tool": "fuxploider",
+      "class": "file_upload",
+      "endpoint": "/file-upload",
+      "param": "file",
+      "technique": ".png accepted",
+      "confidence": "possible",
+      "evidence": "server accepted a .png upload \u2014 Extension png seems valid"
+    },
+    {
+      "tool": "fuxploider",
+      "class": "file_upload",
+      "endpoint": "/file-upload",
+      "param": "file",
+      "technique": ".tiff accepted",
+      "confidence": "possible",
+      "evidence": "server accepted a .tiff upload \u2014 Extension tiff seems valid"
+    },
+    {
+      "tool": "fuxploider",
+      "class": "file_upload",
+      "endpoint": "/file-upload",
+      "param": "file",
+      "technique": ".tif accepted",
+      "confidence": "possible",
+      "evidence": "server accepted a .tif upload \u2014 Extension tif seems valid"
+    },
+    {
+      "tool": "fuxploider",
+      "class": "file_upload",
+      "endpoint": "/file-upload",
+      "param": "file",
+      "technique": ".svg accepted",
+      "confidence": "likely",
+      "evidence": "server accepted a .svg upload \u2014 Extension svg seems valid"
+    },
+    {
+      "tool": "fuxploider",
+      "class": "file_upload",
+      "endpoint": "/file-upload",
+      "param": "file",
+      "technique": ".svgz accepted",
+      "confidence": "possible",
+      "evidence": "server accepted a .svgz upload \u2014 Extension svgz seems valid"
+    },
+    {
+      "tool": "fuxploider",
+      "class": "file_upload",
+      "endpoint": "/file-upload",
+      "param": "file",
+      "technique": ".mvg accepted",
+      "confidence": "possible",
+      "evidence": "server accepted a .mvg upload \u2014 Extension mvg seems valid"
+    },
+    {
+      "tool": "fuxploider",
+      "class": "file_upload",
+      "endpoint": "/file-upload",
+      "param": "file",
+      "technique": ".gif accepted",
+      "confidence": "possible",
+      "evidence": "server accepted a .gif upload \u2014 Extension gif seems valid"
+    },
+    {
+      "tool": "fuxploider",
+      "class": "file_upload",
+      "endpoint": "/file-upload",
+      "param": "file",
+      "technique": ".ico accepted",
+      "confidence": "possible",
+      "evidence": "server accepted a .ico upload \u2014 Extension ico seems valid"
+    },
+    {
+      "tool": "fuxploider",
+      "class": "file_upload",
+      "endpoint": "/file-upload",
+      "param": "file",
+      "technique": ".asc accepted",
+      "confidence": "possible",
+      "evidence": "server accepted a .asc upload \u2014 Extension asc seems valid"
+    },
+    {
+      "tool": "fuxploider",
+      "class": "file_upload",
+      "endpoint": "/file-upload",
+      "param": "file",
+      "technique": ".txt accepted",
+      "confidence": "possible",
+      "evidence": "server accepted a .txt upload \u2014 Extension txt seems valid"
+    },
+    {
+      "tool": "fuxploider",
+      "class": "file_upload",
+      "endpoint": "/file-upload",
+      "param": "file",
+      "technique": ".text accepted",
+      "confidence": "possible",
+      "evidence": "server accepted a .text upload \u2014 Extension text seems valid"
+    },
+    {
+      "tool": "fuxploider",
+      "class": "file_upload",
+      "endpoint": "/file-upload",
+      "param": "file",
+      "technique": ".pot accepted",
+      "confidence": "possible",
+      "evidence": "server accepted a .pot upload \u2014 Extension pot seems valid"
+    },
+    {
+      "tool": "fuxploider",
+      "class": "file_upload",
+      "endpoint": "/file-upload",
+      "param": "file",
+      "technique": ".brf accepted",
+      "confidence": "possible",
+      "evidence": "server accepted a .brf upload \u2014 Extension brf seems valid"
+    },
+    {
+      "tool": "fuxploider",
+      "class": "file_upload",
+      "endpoint": "/file-upload",
+      "param": "file",
+      "technique": ".srt accepted",
+      "confidence": "possible",
+      "evidence": "server accepted a .srt upload \u2014 Extension srt seems valid"
+    },
+    {
+      "tool": "fuxploider",
+      "class": "file_upload",
+      "endpoint": "/file-upload",
+      "param": "file",
+      "technique": ".ppt accepted",
+      "confidence": "possible",
+      "evidence": "server accepted a .ppt upload \u2014 Extension ppt seems valid"
+    },
+    {
+      "tool": "fuxploider",
+      "class": "file_upload",
+      "endpoint": "/file-upload",
+      "param": "file",
+      "technique": ".pps accepted",
+      "confidence": "possible",
+      "evidence": "server accepted a .pps upload \u2014 Extension pps seems valid"
+    },
+    {
+      "tool": "fuxploider",
+      "class": "file_upload",
+      "endpoint": "/file-upload",
+      "param": "file",
+      "technique": ".pptx accepted",
+      "confidence": "possible",
+      "evidence": "server accepted a .pptx upload \u2014 Extension pptx seems valid"
+    },
+    {
+      "tool": "fuxploider",
+      "class": "file_upload",
+      "endpoint": "/file-upload",
+      "param": "file",
+      "technique": ".xls accepted",
+      "confidence": "possible",
+      "evidence": "server accepted a .xls upload \u2014 Extension xls seems valid"
+    },
+    {
+      "tool": "fuxploider",
+      "class": "file_upload",
+      "endpoint": "/file-upload",
+      "param": "file",
+      "technique": ".odt accepted",
+      "confidence": "possible",
+      "evidence": "server accepted a .odt upload \u2014 Extension odt seems valid"
+    },
+    {
+      "tool": "fuxploider",
+      "class": "file_upload",
+      "endpoint": "/file-upload",
+      "param": "file",
+      "technique": ".xlb accepted",
+      "confidence": "possible",
+      "evidence": "server accepted a .xlb upload \u2014 Extension xlb seems valid"
+    },
+    {
+      "tool": "fuxploider",
+      "class": "file_upload",
+      "endpoint": "/file-upload",
+      "param": "file",
+      "technique": ".xlt accepted",
+      "confidence": "possible",
+      "evidence": "server accepted a .xlt upload \u2014 Extension xlt seems valid"
+    },
+    {
+      "tool": "fuxploider",
+      "class": "file_upload",
+      "endpoint": "/file-upload",
+      "param": "file",
+      "technique": ".doc accepted",
+      "confidence": "possible",
+      "evidence": "server accepted a .doc upload \u2014 Extension doc seems valid"
+    },
+    {
+      "tool": "fuxploider",
+      "class": "file_upload",
+      "endpoint": "/file-upload",
+      "param": "file",
+      "technique": ".dot accepted",
+      "confidence": "possible",
+      "evidence": "server accepted a .dot upload \u2014 Extension dot seems valid"
+    },
+    {
+      "tool": "fuxploider",
+      "class": "file_upload",
+      "endpoint": "/file-upload",
+      "param": "file",
+      "technique": ".xlsx accepted",
+      "confidence": "possible",
+      "evidence": "server accepted a .xlsx upload \u2014 Extension xlsx seems valid"
+    },
+    {
+      "tool": "fuxploider",
+      "class": "file_upload",
+      "endpoint": "/file-upload",
+      "param": "file",
+      "technique": ".docx accepted",
+      "confidence": "possible",
+      "evidence": "server accepted a .docx upload \u2014 Extension docx seems valid"
+    },
+    {
+      "tool": "fuxploider",
+      "class": "file_upload",
+      "endpoint": "/file-upload",
+      "param": "file",
+      "technique": ".php accepted",
+      "confidence": "likely",
+      "evidence": "server accepted a .php upload \u2014 Upload of 'tmp7inxge1x.php3' with mime type application/x-httpd-php successful"
+    },
+    {
+      "tool": "fuxploider",
+      "class": "file_upload",
+      "endpoint": "/file-upload",
+      "param": "file",
+      "technique": ".phtml accepted",
+      "confidence": "likely",
+      "evidence": "server accepted a .phtml upload \u2014 Upload of 'tmpap3ngs70.phtml' with mime type application/x-httpd-php successful"
+    },
+    {
+      "tool": "fuxploider",
+      "class": "file_upload",
+      "endpoint": "/file-upload",
+      "param": "file",
+      "technique": ".pht accepted",
+      "confidence": "likely",
+      "evidence": "server accepted a .pht upload \u2014 Upload of 'tmpymvuh_mb.pht' with mime type application/x-httpd-php successful"
+    },
+    {
+      "tool": "fuxploider",
+      "class": "file_upload",
+      "endpoint": "/file-upload",
+      "param": "file",
+      "technique": ".jsp accepted",
+      "confidence": "likely",
+      "evidence": "server accepted a .jsp upload \u2014 Upload of 'tmpdu50srxc.jsp' with mime type None successful"
+    },
+    {
+      "tool": "fuxploider",
+      "class": "file_upload",
+      "endpoint": "/file-upload",
+      "param": "file",
+      "technique": ".htaccess accepted",
+      "confidence": "possible",
+      "evidence": "server accepted a .htaccess upload \u2014 Upload of '.htaccess' with mime type image/jpeg successful"
+    }
+  ]
+}
