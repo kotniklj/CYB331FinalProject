@@ -39,15 +39,16 @@ fi
 [ -f "$PROJ/pipeline/run_pipeline.py" ] || { echo "ERROR: can't find the project (pipeline/run_pipeline.py missing)."; exit 1; }
 case "$PROJ" in
   /mnt/*) echo "ERROR: this is the read-only share ($PROJ) — results can't be written there."
-          echo "Copy it to your home first:  cp -r /mnt/cyb331/CYB331_pkg ~/cyb331 && ~/cyb331/scripts/lab_up.sh"; exit 1;;
+          echo "Clone or copy it into your home first, e.g.:  git clone https://github.com/kotniklj/CYB331FinalProject ~/CYB331FinalProject"; exit 1;;
 esac
 command -v docker >/dev/null || { echo "ERROR: docker not installed (sudo apt install -y docker.io)."; exit 1; }
 
 missing=()
 command -v sqlmap >/dev/null || missing+=("sqlmap")
-python3 -c "import playwright" >/dev/null 2>&1 || missing+=("playwright (pip install playwright)")
+PW_PY="$PROJ/.venv/bin/python3"; [ -x "$PW_PY" ] || PW_PY="python3"
+"$PW_PY" -c "import playwright" >/dev/null 2>&1 || missing+=("playwright (see README step 3)")
 { [ -n "${FUXPLOIDER:-}" ] && [ -f "$FUXPLOIDER" ]; } || [ -f "$HOME/security-tools/fuxploider/fuxploider.py" ] \
-  || command -v fuxploider >/dev/null || missing+=("fuxploider (see README)")
+  || command -v fuxploider >/dev/null || missing+=("fuxploider (see README step 4)")
 [ ${#missing[@]} -eq 0 ] || echo "WARNING: not installed, will be skipped: ${missing[*]}"
 
 chmod +x "$PROJ"/scripts/*.sh "$PROJ"/scanners/*.sh "$PROJ"/target/*.sh 2>/dev/null || true

@@ -4,5 +4,5 @@
 # External tools (install via each tool's own instructions, not pip here):
 #   - docker            (to run OWASP Juice Shop)
 #   - sqlmap            SQL injection
-#   - playwright        XSS verification (pip install playwright && python3 -m playwright install chromium)
-#   - fuxploider        file upload (git clone + pip install -r its requirements)
+#   - playwright        XSS verification (into the project .venv, see README 1.3)
+#   - fuxploider        file upload (git clone + its requirements + "requests<2.33", see README 1.5)

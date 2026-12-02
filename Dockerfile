@@ -10,12 +10,12 @@ RUN apt-get update && apt-get install -y \
 # Install SQLMap
 RUN pip install --no-cache-dir sqlmap
 
-# Install Fuxploider
+# Install Fuxploider (requests>=2.33 breaks it)
 RUN git clone https://github.com/almandin/fuxploider.git /opt/fuxploider
 
 RUN python3 -m venv /opt/fuxploider/.venv && \
     /opt/fuxploider/.venv/bin/pip install \
-    --no-cache-dir -r /opt/fuxploider/requirements.txt
+    --no-cache-dir -r /opt/fuxploider/requirements.txt "requests<2.33"
 
 ENV FUXPLOIDER=/opt/fuxploider/fuxploider.py
 
