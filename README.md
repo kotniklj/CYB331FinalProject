@@ -34,19 +34,23 @@ results/     (generated) raw tool output + findings.json + report.html
 ```bash
 # Docker (to run Juice Shop)
 docker --version
-   # ensure it has permissions 
-   sudo usermod -aG docker $USER
+# ensure your user has Docker permissions (log out and back in afterwards)
+sudo usermod -aG docker $USER
 curl --version
-python --version
+python3 --version
 
 # The three scanners
+# sqlmap
+sudo apt install -y sqlmap
 sqlmap --version
-Playwright:
-    cd ~/<project_folder>
-    python3 -m venv .venv
-    source .venv/bin/activate
-    pip install playwright
-    python -m playwright install --with-deps chromium
+
+# Playwright (in a venv inside the repo folder)
+cd ~/<project_folder>
+python3 -m venv .venv
+source .venv/bin/activate
+pip install playwright
+python -m playwright install --with-deps chromium
+
 # fuxploider is run from a clone (requests must be < 2.33 or fuxploider crashes):
 git clone https://github.com/almandin/fuxploider ~/security-tools/fuxploider
 python3 -m venv ~/security-tools/fuxploider/.venv
@@ -58,8 +62,12 @@ If any are missing, see each tool's install page. `run_pipeline.py` skips a
 scanner that isn't installed (exit code 2) rather than failing the whole run.
 
 ## Check Playwright - Ensure Venv is being Utilized
+From the repo folder, activate the venv and confirm Playwright is visible. Keep
+this terminal (with the venv active) for `./scripts/lab_up.sh`; the windows it
+opens inherit the venv.
 ```bash
-source ~/Final_Project_Fresh_Pull/CYB331FinalProject/.venv/bin/activate
+cd ~/<project_folder>
+source .venv/bin/activate
 python3 -c "import playwright; print('venv OK', playwright.__file__)"
 ```
 
@@ -73,7 +81,7 @@ That starts Juice Shop, runs all three scanners against it, triages the output,
 and opens `results/report.html` — a table of each vulnerability class, the tool
 that found it, the CWE / OWASP mapping, severity, and detection status.
 
-If `results/report.html` does not open, use xdg-open index.html
+If `results/report.html` does not open on its own, run `xdg-open results/report.html`.
 
 Run a single scanner while developing:
 ```bash
